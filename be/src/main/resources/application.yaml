@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sandra_db
+    username: postgres
+    password: MatKhauLa@123
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  ai:
+    openai:
+      api-key: your-openai-api-key
+      chat:
+        options:
+          model: gpt-4o-mini
+      embedding:
+        options:
+          model: text-embedding-3-small
+  quartz:
+    job-store-type: memory
+    scheduler-name: SandraScheduler
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework.ai: DEBUG
