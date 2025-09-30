@@ -1,0 +1,45 @@
+# import whisper
+from flask import Flask, request, jsonify
+import os
+import logging
+
+app = Flask(__name__)
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Load Whisper model (small model for MVP, low resource usage)
+# model = whisper.load_model("tiny")
+
+@app.route("/transcribe", methods=["POST"])
+def transcribe_audio():
+    logger.info("Received transcription request")
+    if "audio" not in request.files:
+        logger.error("No audio file provided")
+        return jsonify({"error": "No audio file provided"}), 400
+    
+    audio_file = request.files["audio"]
+    audio_path = f"/tmp/{audio_file.filename}"
+    audio_file.save(audio_path)
+    logger.info("Saved audio file: %s", audio_path)
+
+    try:
+        logger.info("Transcribing audio with Whisper")
+        # result = model.transcribe(audio_path)
+        # text = result["text"]
+        text = "TODO integrate with a speech to text model"
+        if not text:
+            logger.error("No transcription produced")
+            return jsonify({"error": "No transcription produced"}), 400
+        logger.info("Transcription successful: %s", text)
+        return jsonify({"transcription": text}), 200
+    except Exception as e:
+        logger.error("Transcription error: %s", str(e))
+        return jsonify({"error": f"Transcription error: {str(e)}"}), 500
+    finally:
+        os.remove(audio_path)
+        logger.info("Deleted temporary audio file: %s", audio_path)
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
