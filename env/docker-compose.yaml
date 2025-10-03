@@ -1,11 +1,13 @@
 services:
-  postgres:
+  db:
     image: postgres:16-alpine
     container_name: sandra_postgres
     environment:
       POSTGRES_DB: sandra_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: MatKhauLa@123
+    networks:
+      - sandra-network
     ports:
       - "5432:5432"
     volumes:
@@ -16,6 +18,53 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  be:
+    build:
+      context: ../../be
+      dockerfile: ../env/be/Dockerfile
+    container_name: sandra_be
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/sandra_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=MatKhauLa@123
+      # - TRANSCRIPTION_SERVICE_URL=http://transcription-service:8000
+      - SPRING_AI_MODEL=gemini-api-key # Replace with your LLM API key or config
+    depends_on:
+      db:
+        condition: service_healthy
+      transcription:
+        condition: service_healthy
+    networks:
+      - sandra-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  transcription:
+    build:
+      context: ../service/transcription
+      dockerfile: ../../env/service/transcription/Dockerfile
+    container_name: sandra_transcription
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - sandra-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  sandra-network:
+    driver: bridge
 
 volumes:
   postgres_data:
