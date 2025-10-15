@@ -9,14 +9,22 @@ spring:
       ddl-auto: update
     show-sql: true
   ai:
-    openai:
-      api-key: your-openai-api-key
-      chat:
-        options:
-          model: gpt-4o-mini
-      embedding:
-        options:
-          model: text-embedding-3-small
+    google:
+      genai:
+        api-key: AIzaSyC5Jy2dmBGBAT0VEO8BYsHwGAAiBi0ngXg
+        project-id: gen-lang-client-0745441945
+        location: asia-east2
+        # credentials-uri: file:/home/hoang/Work/FIT/ATI/Project/sandra/sandra/be/src/main/resources/genai-credentials.json
+        chat:
+          options:
+            model: gemini-2.0-flash
+            temperature: 0.2
+            max-output-tokens: 500
+        embedding:
+          model: text-embedding-004
+          project-id: gen-lang-client-0745441945
+          location: asia-east2
+        # credentials-uri: file:/home/hoang/Work/FIT/ATI/Project/sandra/sandra/be/src/main/resources/genai-credentials.json
   quartz:
     job-store-type: memory
     scheduler-name: SandraScheduler
@@ -24,6 +32,19 @@ spring:
     multipart:
       max-file-size: 50MB
       max-request-size: 50MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+service:
+  transcription:
+    url: http://localhost:5000/transcribe
 
 server:
   port: 8080

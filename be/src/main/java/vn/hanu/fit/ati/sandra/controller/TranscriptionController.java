@@ -1,6 +1,7 @@
 package vn.hanu.fit.ati.sandra.controller;
 
 import vn.hanu.fit.ati.sandra.dto.TranscriptionResponse;
+import org.springframework.beans.factory.annotation.Value;
 import vn.hanu.fit.ati.sandra.entity.Note;
 import vn.hanu.fit.ati.sandra.service.NoteService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -32,10 +33,13 @@ public class TranscriptionController {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Value("${service.transcription.url}")
+    private String transcriptionUrl;
+
     @PostMapping
     public ResponseEntity<Note> transcribe(@RequestParam("audio") MultipartFile audioFile) {
         try {
-            // Prepare request to Python service
+            // Prepare request to transcription service
             HttpHeaders headers = new HttpHeaders();
             Path tempFilePath = Files.createTempFile("forward-temp-", audioFile.getOriginalFilename());
             File tempFile = tempFilePath.toFile();
@@ -66,23 +70,21 @@ public class TranscriptionController {
 
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
 
-            // Call Python service
-            String pythonServiceUrl = "http://localhost:5000/transcribe";
-            ResponseEntity<String> response = restTemplate.postForEntity(pythonServiceUrl, requestEntity, String.class);
+            ResponseEntity<String> response = restTemplate.postForEntity(this.transcriptionUrl, requestEntity, String.class);
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 // Parse JSON response
                 TranscriptionResponse transcriptionResponse = objectMapper.readValue(response.getBody(), TranscriptionResponse.class);
 
                 if (transcriptionResponse.getError() != null) {
-                    log.error("Python service error: {}", transcriptionResponse.getError());
+                    log.error("Transcription service error: {}", transcriptionResponse.getError());
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                             .body(null);
                 }
 
                 String transcription = transcriptionResponse.getTranscription();
                 if (transcription == null || transcription.isEmpty()) {
-                    log.error("No transcription received from Python service");
+                    log.error("No transcription received from service");
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                             .body(null);
                 }
@@ -93,7 +95,7 @@ public class TranscriptionController {
                 Note note = noteService.saveAndSummarizeNote(transcription);
                 return ResponseEntity.ok(note);
             } else {
-                log.error("Python service HTTP error: {}", response.getStatusCode());
+                log.error("Transcription service HTTP error: {}", response.getStatusCode());
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
             }
         } catch (Exception e) {

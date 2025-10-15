@@ -21,7 +21,7 @@ services:
 
   be:
     build:
-      context: ../../be
+      context: ../be
       dockerfile: ../env/be/Dockerfile
     container_name: sandra_be
     ports:
@@ -51,13 +51,13 @@ services:
       dockerfile: ../../env/service/transcription/Dockerfile
     container_name: sandra_transcription
     ports:
-      - "8000:8000"
+      - "5000:5000"
     environment:
       - PYTHONUNBUFFERED=1
     networks:
       - sandra-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
