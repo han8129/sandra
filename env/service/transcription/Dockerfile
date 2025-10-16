@@ -15,15 +15,15 @@ ENV PATH="/app/venv/bin:$PATH"
 
 # Copy and install Python dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy application code
-COPY . .
+RUN /app/venv/bin/pip install --no-cache-dir -r requirements.txt
 
 # Clean up build dependencies to reduce image size
 RUN apt-get purge -y --auto-remove gcc python3-dev
 
-ENV PYTHONUNBUFFERED=1
-EXPOSE 8000
+# Copy application code
+COPY main.py .
 
-ENTRYPOINT ["python", "main.py"]
+ENV PYTHONUNBUFFERED=1
+EXPOSE 5000
+
+ENTRYPOINT ["/app/venv/bin/python", "main.py"]

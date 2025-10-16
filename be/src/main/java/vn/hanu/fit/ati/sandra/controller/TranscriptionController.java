@@ -24,20 +24,8 @@ import java.net.URI;
 @RequestMapping("/api/transcribe")
 @Slf4j
 public class TranscriptionController {
-    @Autowired
-    private NoteService noteService;
-
-    @Autowired
-    private RestTemplate restTemplate;
-
-    @Autowired
-    private ObjectMapper objectMapper;
-
-    @Value("${service.transcription.url}")
-    private String transcriptionUrl;
-
     @PostMapping
-    public ResponseEntity<Note> transcribe(@RequestParam("audio") MultipartFile audioFile) {
+    public ResponseEntity<String> transcribe(@RequestParam("audio") MultipartFile audioFile) {
         try {
             // Prepare request to transcription service
             HttpHeaders headers = new HttpHeaders();
@@ -91,9 +79,7 @@ public class TranscriptionController {
 
                 log.info("Transcription received: {}", transcription);
 
-                // Save to NoteService
-                Note note = noteService.saveAndSummarizeNote(transcription);
-                return ResponseEntity.ok(note);
+                return ResponseEntity.ok(transcription);
             } else {
                 log.error("Transcription service HTTP error: {}", response.getStatusCode());
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
@@ -104,4 +90,16 @@ public class TranscriptionController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
     }
+
+    @Autowired
+    private NoteService noteService;
+
+    @Autowired
+    private RestTemplate restTemplate;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Value("${service.transcription.url}")
+    private String transcriptionUrl;
 }

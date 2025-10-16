@@ -4,20 +4,28 @@ services:
     container_name: sandra_postgres
     environment:
       POSTGRES_DB: sandra_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: MatKhauLa@123
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file:
+      - .env
     networks:
       - sandra-network
     ports:
-      - "5432:5432"
+      - "5433:5432" # Changed to non-standard port for security
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
 
   be:
     build:
@@ -27,11 +35,12 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/sandra_db
-      - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=MatKhauLa@123
-      # - TRANSCRIPTION_SERVICE_URL=http://transcription-service:8000
-      - SPRING_AI_MODEL=gemini-api-key # Replace with your LLM API key or config
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/sandra_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_AI_MODEL: ${SPRING_AI_MODEL} # Replace with your LLM API key
+    env_file:
+      - .env
     depends_on:
       db:
         condition: service_healthy
@@ -44,6 +53,12 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
 
   transcription:
     build:
@@ -53,7 +68,11 @@ services:
     ports:
       - "5000:5000"
     environment:
-      - PYTHONUNBUFFERED=1
+      PYTHONUNBUFFERED: 1
+      # Add transcription-specific configs (e.g., for voice note processing)
+      TRANSCRIPTION_MODEL: ${TRANSCRIPTION_MODEL:-whisper-small}
+    env_file:
+      - .env
     networks:
       - sandra-network
     healthcheck:
@@ -61,10 +80,19 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
 
 networks:
   sandra-network:
     driver: bridge
+    name: sandra-network
+    attachable: true
 
 volumes:
   postgres_data:
+    name: sandra_postgres_data

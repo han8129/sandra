@@ -10,14 +10,14 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/notes")
 public class NoteController {
     @PostMapping
-    public ResponseEntity<Note> createNote(@RequestBody String text) {
-        Note note = noteService.saveAndSummarizeNote(text);
+    public ResponseEntity<Note> create(@RequestBody String text) {
+        Note note = noteService.create(text);
         return ResponseEntity.ok(note);
     }
 
     @GetMapping("/query")
-    public ResponseEntity<String> queryNotes(@RequestParam String query) {
-        String response = noteService.queryNotes(query);
+    public ResponseEntity<String> query(@RequestParam("query") String query) {
+        String response = noteService.query(query);
         return ResponseEntity.ok(response);
     }
 

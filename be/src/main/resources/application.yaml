@@ -1,30 +1,29 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/sandra_db
-    username: postgres
-    password: MatKhauLa@123
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sandra_db}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
   ai:
     google:
       genai:
-        api-key: AIzaSyC5Jy2dmBGBAT0VEO8BYsHwGAAiBi0ngXg
-        project-id: gen-lang-client-0745441945
-        location: asia-east2
-        # credentials-uri: file:/home/hoang/Work/FIT/ATI/Project/sandra/sandra/be/src/main/resources/genai-credentials.json
+        api-key: ${GOOGLE_GENAI_API_KEY}
         chat:
+          api-key: ${GOOGLE_GENAI_API_KEY}
           options:
-            model: gemini-2.0-flash
+            model: ${GOOGLE_GENAI_CHAT_MODEL:gemini-2.0-flash}
             temperature: 0.2
             max-output-tokens: 500
         embedding:
-          model: text-embedding-004
-          project-id: gen-lang-client-0745441945
-          location: asia-east2
-        # credentials-uri: file:/home/hoang/Work/FIT/ATI/Project/sandra/sandra/be/src/main/resources/genai-credentials.json
+          model: ${GOOGLE_GENAI_EMBEDDING_MODEL}
+          api-key: ${GOOGLE_GENAI_API_KEY}
   quartz:
     job-store-type: memory
     scheduler-name: SandraScheduler
@@ -37,18 +36,21 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,env
   endpoint:
     health:
       show-details: always
 
 service:
   transcription:
-    url: http://localhost:5000/transcribe
+    url: ${TRANSCRIPTION_SERVICE_URL:http://localhost:5000/transcribe}
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 logging:
   level:
     org.springframework.ai: DEBUG
+    vn.hanu.fit.ati.sandra: DEBUG
+    org.springframework.transaction: DEBUG
+    org.springframework.core.env: DEBUG  # Debug environment variables in dev

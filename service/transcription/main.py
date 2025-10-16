@@ -12,6 +12,10 @@ logger = logging.getLogger(__name__)
 # Load Whisper model (small model for MVP, low resource usage)
 model = whisper.load_model("tiny")
 
+@app.route("/health", methods=["GET"])
+def health():
+    return {"status": "healthy"}, 200
+
 @app.route("/transcribe", methods=["POST"])
 def transcribe_audio():
     logger.info("Received transcription request")

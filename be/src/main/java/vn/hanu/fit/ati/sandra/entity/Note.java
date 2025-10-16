@@ -15,10 +15,9 @@ public class Note {
     private UUID id;
 
     @Column(columnDefinition = "TEXT")
-    private String originalText;
-
-    @Column(columnDefinition = "TEXT")
-    private String summary;
+    private String content;
 
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    private LocalDateTime updatedAt;
 }
