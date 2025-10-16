@@ -1,0 +1,9 @@
+<!-- src/app/feature/note/voice-note/voice-note.component.html -->
+<div class="voice-note-container">
+  <h2>Voice Note</h2>
+  <button mat-raised-button color="primary" (click)="startRecording()" [disabled]="isRecording">Start Recording</button>
+  <button mat-raised-button color="accent" (click)="stopRecording()" [disabled]="!isRecording">Stop Recording</button>
+  @if (transcript) {
+  <p class="transcript">Transcript: {{transcript}}</p>
+  }
+</div>

@@ -16,7 +16,15 @@
     "moduleResolution": "bundler",
     "importHelpers": true,
     "target": "ES2022",
-    "module": "ES2022"
+    "module": "ES2022",
+    "baseUrl": "./src", // Or your desired base path
+        "paths": {
+          "@app/*": ["app/*"],
+          "@core/*": ["app/core/*"],
+          "@shared/*": ["app/shared/*"],
+          "@environments/*": ["environments/*"],
+          "@feature/*": ["app/feature/*"]
+        }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
