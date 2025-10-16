@@ -1,0 +1,101 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sandra_db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file:
+      - .env
+    networks:
+      - sandra-network
+    ports:
+      - "5433:5432" # Changed to non-standard port for security
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  be:
+    build:
+      context: ../be
+      dockerfile: ../env/be/Dockerfile
+      args:
+        PORT: ${SERVER_PORT}
+    container_name: sandra_be
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/sandra_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      GOOGLE_GENAI_API_KEY: ${GOOGLE_GENAI_API_KEY}
+      SERVICE_TRANSCRIPTION_URL: ${SERVICE_TRANSCRIPTION_URL}
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      transcription:
+        condition: service_healthy
+    networks:
+      - sandra-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+  transcription:
+    build:
+      context: ../service/transcription
+      dockerfile: ../../env/service/transcription/Dockerfile
+      args:
+        PORT: ${TRANSCRIPTION_PORT}
+    container_name: sandra_transcription
+    ports:
+      - "5000:5000"
+    environment:
+      PYTHONUNBUFFERED: 1
+    env_file:
+      - .env
+    networks:
+      - sandra-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+networks:
+  sandra-network:
+    driver: bridge
+    name: sandra-network
+    attachable: true
+
+volumes:
+  postgres_data:
+    name: sandra_postgres_data
