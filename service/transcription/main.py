@@ -10,7 +10,14 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Load Whisper model (small model for MVP, low resource usage)
-model = whisper.load_model("tiny")
+model_size = os.getenv("WHISPER_SIZE", "tiny")  # Default to int8
+logger.debug(f"Loading Whisper {model_size}")
+try:
+    model = whisper.load_model(model_size, device="cpu")
+    logger.debug("Model loaded successfully")
+except Exception as e:
+    logger.error(f"Failed to load model: {e}")
+    raise
 
 @app.route("/health", methods=["GET"])
 def health():

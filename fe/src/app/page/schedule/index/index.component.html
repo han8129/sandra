@@ -1,0 +1,22 @@
+<!-- src/app/feature/schedule/component/index/index.component.html -->
+<div class="schedule-container">
+  <h2>Schedule</h2>
+  <mat-form-field appearance="outline">
+    <mat-label>Event Title</mat-label>
+    <input matInput [(ngModel)]="newEvent.title" (keyup.enter)="addSchedule()">
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Event Date</mat-label>
+    <input matInput [matDatepicker]="picker" [(ngModel)]="newEvent.time">
+    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+  </mat-form-field>
+  <button mat-raised-button color="primary" (click)="addSchedule()" [disabled]="!newEvent.title.trim()">Add</button>
+  <mat-list>
+    @for (schedule of schedules; track schedule.id) {
+        <mat-list-item>
+        {{ schedule.title }} - {{ schedule.time | date:'short' }}
+        </mat-list-item>
+    }
+  </mat-list>
+</div>

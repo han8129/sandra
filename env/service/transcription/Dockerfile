@@ -16,11 +16,15 @@ COPY requirements.txt .
 RUN /tmp/venv/bin/pip install --no-cache-dir -r requirements.txt
 
 # Stage 2: Create runtime image
-FROM python:3.11-alpine
+FROM python:3.11-slim
 
 WORKDIR /app
-# Install runtime dependencies
-RUN apk add --no-cache ffmpeg
+# Install runtime dependencies for ffmpeg and whisper
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    libgcc1 \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 # Copy virtual environment from builder stage
 COPY --from=builder /tmp/venv /app/venv
 # Copy application code

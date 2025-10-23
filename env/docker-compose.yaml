@@ -73,7 +73,10 @@ services:
     ports:
       - "5000:5000"
     environment:
-      PYTHONUNBUFFERED: 1
+        PYTHONUNBUFFERED: 1
+        OMP_NUM_THREADS: 1  # Single-threaded for minimal CPU usage
+        MKL_NUM_THREADS: 1  # Align with CPU limit
+        WHISPER_SIZE: "tiny"  # Optimize memory usage
     env_file:
       - .env
     networks:
@@ -88,7 +91,7 @@ services:
       resources:
         limits:
           cpus: '0.5'
-          memory: 512M
+          memory: 768M
 
 networks:
   sandra-network:

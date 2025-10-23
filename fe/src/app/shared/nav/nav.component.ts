@@ -7,8 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 @Component({
   selector: 'app-nav',
   templateUrl: './nav.component.html',
-  styleUrls: ['./nav.component.scss'],
-  standalone: false,
+  styleUrls: ['./nav.component.sass'],
   imports: [RouterLink, RouterLinkActive, MatToolbarModule, MatButtonModule]
 })
 export class NavComponent {}

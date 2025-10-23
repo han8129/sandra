@@ -14,16 +14,16 @@ spring:
   ai:
     google:
       genai:
-        api-key: ${GOOGLE_GENAI_API_KEY}
+        api-key: ${GOOGLE_GENAI_API_KEY:AIzaSyC5Jy2dmBGBAT0VEO8BYsHwGAAiBi0ngXg}
         chat:
-          api-key: ${GOOGLE_GENAI_API_KEY}
+          api-key: ${GOOGLE_GENAI_API_KEY:AIzaSyC5Jy2dmBGBAT0VEO8BYsHwGAAiBi0ngXg}
           options:
             model: ${GOOGLE_GENAI_CHAT_MODEL:gemini-2.0-flash}
             temperature: 0.2
             max-output-tokens: 500
         embedding:
           model: ${GOOGLE_GENAI_EMBEDDING_MODEL}
-          api-key: ${GOOGLE_GENAI_API_KEY}
+          api-key: ${GOOGLE_GENAI_API_KEY:AIzaSyC5Jy2dmBGBAT0VEO8BYsHwGAAiBi0ngXg}
   quartz:
     job-store-type: memory
     scheduler-name: SandraScheduler

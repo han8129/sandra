@@ -1,9 +1,14 @@
 // src/app/feature/note/voice-note/voice-note.component.ts
 import { Component } from '@angular/core';
 import { NoteService } from '@feature/note/note.service';
+import {MatButton} from '@angular/material/button';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 @Component({
   selector: 'app-voice-note',
+    imports: [
+        MatSlideToggleModule,
+    ],
   templateUrl: './voice-note.component.html',
   styleUrls: ['./voice-note.component.sass']
 })

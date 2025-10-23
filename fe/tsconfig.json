@@ -23,7 +23,9 @@
           "@core/*": ["app/core/*"],
           "@shared/*": ["app/shared/*"],
           "@environments/*": ["environments/*"],
-          "@feature/*": ["app/feature/*"]
+          "@feature/*": ["app/feature/*"],
+            "@page/*": ["app/page/*"],
+            "@route/*": ["app/route/*"]
         }
   },
   "angularCompilerOptions": {
