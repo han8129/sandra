@@ -21,7 +21,6 @@ public class NoteService {
         note.setContent(text);
         note.setCreatedAt(LocalDateTime.now());
         noteRepository.save(note);
-        summarize(note);
         return note;
     }
 
