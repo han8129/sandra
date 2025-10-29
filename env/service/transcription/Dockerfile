@@ -12,8 +12,8 @@ RUN apt-get update && apt-get install -y \
 RUN python3.11 -m venv /tmp/venv
 ENV PATH="/tmp/venv/bin:$PATH"
 # Copy and install Python dependencies
-COPY requirements.txt .
-RUN /tmp/venv/bin/pip install --no-cache-dir -r requirements.txt
+COPY pyproject.toml .
+RUN /tmp/venv/bin/pip install --no-cache-dir .
 
 # Stage 2: Create runtime image
 FROM python:3.11-slim
