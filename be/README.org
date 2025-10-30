@@ -1,0 +1,14 @@
+API structure
+
+- /api
+  - /notes
+    - GET /?page=1&size=10 ~NoteController:getAll~
+    - POST / ~NoteController:create~
+    - PUT /{id} ~NoteController:update~
+    - delete /{id} ~NoteController:delete~
+  - /schedules
+  - /summaries
+  - /agent
+    - /note-edit/{id}?instruction=you-also-need-to-do-this
+    - /schedule/brief?start&end
+    - /voice-confirm
