@@ -1,0 +1,128 @@
+package vn.hanu.fit.ati.sandra.service;
+
+import vn.hanu.fit.ati.sandra.dto.*;
+import org.springframework.ai.chat.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.*;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+
+@Service
+public class VoiceControlService {
+
+    @Autowired
+    private RestTemplate restTemplate;
+
+    @Autowired
+    private ChatClient chatClient;
+
+    @Value("${service.transcription.url}")
+    private String pythonTranscriptionUrl;  // e.g. http://localhost:5000/transcribe
+
+    public VoiceControlResponse processVoice(MultipartFile audio) throws Exception {
+        Path tempFilePath = Files.createTempFile("voice-", audio.getOriginalFilename());
+        audio.transferTo(tempFilePath.toFile());
+
+        try {
+            // 1. Call Python service directly
+            String transcription = callPythonTranscriptionService(tempFilePath.toFile());
+            if (transcription == null || transcription.isBlank()) {
+                throw new RuntimeException("Empty transcription from Python service");
+            }
+
+            // 2. Send to LLM with @Tool
+            ChatResponse llmResponse = callLlmWithTools(transcription);
+
+            // 3. Extract results
+            UUID noteId = extractUuid(llmResponse, "create_note");
+            UUID scheduleId = extractUuid(llmResponse, "create_schedule");
+            String summary = extractString(llmResponse, "summarize_note");
+
+            return new VoiceControlResponse(
+                    noteId,
+                    transcription,
+                    summary,
+                    scheduleId,
+                    null,
+                    "Voice processed via Python + AI agent"
+            );
+
+        } finally {
+            Files.deleteIfExists(tempFilePath);
+        }
+    }
+
+    private String callPythonTranscriptionService(File audioFile) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("audio", new FileSystemResource(audioFile));
+
+        HttpEntity<MultiValueMap<String, Object>> request = new HttpEntity<>(body, headers);
+
+        ResponseEntity<TranscriptionResponse> response = restTemplate.postForEntity(
+                pythonTranscriptionUrl, request, TranscriptionResponse.class);
+
+        if (response.getStatusCode() != HttpStatus.OK || response.getBody() == null) {
+            throw new RuntimeException("Python service error: " + response.getStatusCode());
+        }
+
+        TranscriptionResponse dto = response.getBody();
+        if (dto.getError() != null) {
+            throw new RuntimeException("Python transcription error: " + dto.getError());
+        }
+
+        return dto.getTranscription();
+    }
+
+    private ChatResponse callLlmWithTools(String transcription) {
+        String prompt = """
+            You are Sandra, my AI secretary.
+            User said: "%s"
+
+            Use tools to:
+            - Create a note
+            - Create a schedule if time is mentioned
+            - Summarize if needed
+
+            Respond with tool calls only.
+            """.formatted(transcription);
+
+        return chatClient.call(new Prompt(prompt));
+    }
+
+    private UUID extractUuid(ChatResponse response, String toolName) {
+        return response.getResults().stream()
+                .filter(r -> r.getOutput().getContent().contains(toolName))
+                .findFirst()
+                .map(r -> {
+                    try {
+                        String json = r.getOutput().getContent();
+                        String uuid = json.replaceAll(".*\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\".*", "$1");
+                        return UUID.fromString(uuid);
+                    } catch (Exception e) {
+                        return null;
+                    }
+                })
+                .orElse(null);
+    }
+
+    private String extractString(ChatResponse response, String toolName) {
+        return response.getResults().stream()
+                .filter(r -> r.getOutput().getContent().contains(toolName))
+                .findFirst()
+                .map(r -> r.getOutput().getContent())
+                .orElse(null);
+    }
+}

@@ -45,4 +45,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of("error", "Unexpected error occurred"));
     }
+
+    @ExceptionHandler(IOException.class)
+    public ResponseEntity<Map<String, String>> handleIO(IOException ex) {
+        return ResponseEntity.status(500)
+            .body(Map.of("error", "Audio processing failed: " + ex.getMessage()));
+    }
 }

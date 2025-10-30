@@ -1,0 +1,61 @@
+package vn.hanu.fit.ati.sandra.service;
+
+import vn.hanu.fit.ati.sandra.dto.AgentNoteEditResponse;
+import vn.hanu.fit.ati.sandra.dto.AgentScheduleBriefResponse;
+import vn.hanu.fit.ati.sandra.entity.Note;
+import vn.hanu.fit.ati.sandra.entity.Schedule;
+import org.springframework.ai.chat.ChatClient;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+public class AgentService {
+
+    @Autowired
+    private ChatClient chatClient;
+
+    @Autowired
+    private NoteService noteService;
+
+    @Autowired
+    private ScheduleService scheduleService;
+
+    public AgentNoteEditResponse editNote(UUID noteId, String instruction) {
+        Note note = noteService.getById(noteId);
+        String prompt = instruction + "\n\nOriginal note:\n" + note.getContent();
+
+        String edited = chatClient.call(prompt).trim();
+
+        return new AgentNoteEditResponse(note.getContent(), edited, instruction);
+    }
+
+    public AgentScheduleBriefResponse briefSchedules(LocalDateTime start, LocalDateTime end) {
+        List<Schedule> schedules = scheduleService.getAllBetween(start, end);
+
+        String eventList = schedules.stream()
+                .map(s -> "- " + s.getTitle() + " at " + s.getReminderTime())
+                .collect(Collectors.joining("\n"));
+
+        String prompt = """
+                Summarize the following schedule in 2-3 short sentences.
+                Focus on key events and timing.
+
+                Events:
+                %s
+                """.formatted(eventList);
+
+        String summary = chatClient.call(prompt).trim();
+
+        List<AgentScheduleBriefResponse.ScheduleItem> items = schedules.stream()
+                .map(s -> new AgentScheduleBriefResponse.ScheduleItem(
+                        s.getTitle(), s.getReminderTime(), s.getDescription()))
+                .toList();
+
+        return new AgentScheduleBriefResponse(start, end, items, summary);
+    }
+}

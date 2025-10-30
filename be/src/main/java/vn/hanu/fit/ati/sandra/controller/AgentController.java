@@ -1,0 +1,44 @@
+package vn.hanu.fit.ati.sandra.controller;
+
+import vn.hanu.fit.ati.sandra.dto.AgentNoteEditResponse;
+import vn.hanu.fit.ati.sandra.dto.AgentScheduleBriefResponse;
+import vn.hanu.fit.ati.sandra.service.AgentService;
+import vn.hanu.fit.ati.sandra.service.VoiceControlService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/agent")
+public class AgentController {
+
+    @Autowired
+    private AgentService agentService;
+
+    @Autowired
+    private VoiceControlService voiceControlService;
+
+    @GetMapping("/note-edit/{id}")
+    public AgentNoteEditResponse editNote(
+                                          @PathVariable UUID id,
+                                          @RequestParam String instruction) {
+        return agentService.editNote(id, instruction);
+    }
+
+    @GetMapping("/schedule/brief")
+    public AgentScheduleBriefResponse briefSchedules(
+                                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+                                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
+        return agentService.briefSchedules(startDate, endDate);
+    }
+
+    @PostMapping(value = "/voice-control", consumes = "multipart/form-data")
+    public VoiceControlResponse voiceControl(
+                                             @Valid @ModelAttribute VoiceControlRequest request) throws IOException {
+
+        return voiceControlService.processVoice(request.audio());
+    }
+}

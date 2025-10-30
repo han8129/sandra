@@ -54,4 +54,8 @@ public class ScheduleService {
         Schedule s = getById(id);
         repo.delete(s);
     }
+
+    public List<Schedule> getAllBetween(LocalDateTime start, LocalDateTime end) {
+        return repo.findByReminderTimeBetween(start, end);
+    }
 }
