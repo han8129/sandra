@@ -7,8 +7,16 @@ API structure
     - PUT /{id} ~NoteController:update~
     - delete /{id} ~NoteController:delete~
   - /schedules
+    - GET /?page=1&size=10 ~ScheduleController:getAll~
+    - POST / ~ScheduleController:create~
+    - PUT /{id} ~ScheduleController:update~
+    - delete /{id} ~ScheduleController:delete~
   - /summaries
+    - GET /?page=1&size=10 ~SummaryController:getAll~
+    - POST / ~SummaryController:create~
+    - PUT /{id} ~SummaryController:update~
+    - delete /{id} ~SummaryController:delete~
   - /agent
-    - /note-edit/{id}?instruction=you-also-need-to-do-this
-    - /schedule/brief?start&end
-    - /voice-confirm
+    - /note-edit/{id}?instruction=summary-this-text-within-20-words-for-me
+    - /schedule/brief?startDate={date}&endDate={date}
+    - /voice-control

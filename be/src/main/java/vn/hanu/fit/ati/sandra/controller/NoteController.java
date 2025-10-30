@@ -1,84 +1,63 @@
+// src/main/java/vn/hanu/fit/ati/sandra/controller/NoteController.java
 package vn.hanu.fit.ati.sandra.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import vn.hanu.fit.ati.sandra.dto.NoteCreateRequest;
+import vn.hanu.fit.ati.sandra.dto.NoteUpdateRequest;
 import vn.hanu.fit.ati.sandra.entity.Note;
 import vn.hanu.fit.ati.sandra.service.NoteService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
-import vn.hanu.fit.ati.sandra.dto.CreateNoteRequest;
 import org.springframework.web.bind.annotation.*;
-import vn.hanu.fit.ati.sandra.repository.NoteRepository;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
-import javax.validation.Valid;
 import java.net.URI;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/notes")
-@Validated
 public class NoteController {
+
+    @Autowired
+    private NoteService service;  // ← Autowired field
+
+    // GET /api/notes?page=0&size=10
     @GetMapping
-    public ResponseEntity<List<Note>> getAll(
-            @RequestParam(required = false) LocalDateTime createdAfter,
-            @RequestParam(required = false) LocalDateTime updatedAfter) {
-        if (createdAfter != null) {
-            var list =  noteRepository.findByCreatedAtAfter(createdAfter);
-            return ResponseEntity.ok(list);
-        }
-        if (updatedAfter != null) {
-            var list = noteRepository.findByUpdatedAtAfter(updatedAfter);
-            return ResponseEntity.ok(list);
-        }
-
-        var list = noteRepository.findAll();
-        return ResponseEntity.ok(list);
+    public Page<Note> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return service.getAll(PageRequest.of(page, size));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Note> getById(@PathVariable UUID id) {
-        return noteRepository.findById(id)
-                .map(note -> ResponseEntity.ok(note))
-                .orElse(ResponseEntity.notFound().build());
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<Note> update(@PathVariable UUID id, @RequestBody String newContent) {
-        return noteRepository.findById(id)
-                .map(note -> {
-                    note.setContent(newContent);
-                    note.setUpdatedAt(LocalDateTime.now());
-                    Note updatedNote = noteRepository.save(note);
-                    return ResponseEntity.ok(updatedNote);
-                })
-                .orElse(ResponseEntity.notFound().build());
-    }
-
+    // POST /api/notes
     @PostMapping
-    public ResponseEntity<Note> create(@Valid @RequestBody CreateNoteRequest data) {
-        Note note = noteService.create(data.getContent());
-        URI location = ServletUriComponentsBuilder
-            .fromCurrentRequest()
-            .path("/{id}")
-            .buildAndExpand(note.getId())
-            .toUri();
-
-        // Return a ResponseEntity with status 201 Created,
-        // the location header pointing to the new resource, and the resource in the body.
-        return ResponseEntity.created(location).body(note);
+    public ResponseEntity<Note> create(@Valid @RequestBody NoteCreateRequest req) {
+        Note note = service.create(req);
+        return ResponseEntity
+                .created(URI.create("/api/notes/" + note.getId()))
+                .body(note);
     }
 
-    @GetMapping("/query")
-    public ResponseEntity<String> query(@RequestParam("query") String query) {
-        String response = noteService.query(query);
-        return ResponseEntity.ok(response);
+    // GET /api/notes/{id}
+    @GetMapping("/{id}")
+    public Note get(@PathVariable UUID id) {
+        return service.getById(id);
     }
 
-    @Autowired
-    private NoteService noteService;
+    // PUT /api/notes/{id}
+    @PutMapping("/{id}")
+    public Note update(@PathVariable UUID id,
+                       @Valid @RequestBody NoteUpdateRequest req) {
+        return service.update(id, req);
+    }
 
-    @Autowired
-    private NoteRepository noteRepository;
+    // DELETE /api/notes/{id}
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id
+
+) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }
