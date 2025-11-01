@@ -1,7 +1,10 @@
 package vn.hanu.fit.ati.sandra.service;
 
 import vn.hanu.fit.ati.sandra.dto.*;
-import org.springframework.ai.chat.*;
+import vn.hanu.fit.ati.sandra.tool.SandraTools;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -13,6 +16,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
@@ -20,33 +24,30 @@ import java.util.UUID;
 @Service
 public class VoiceControlService {
 
-    @Autowired
-    private RestTemplate restTemplate;
-
-    @Autowired
-    private ChatClient chatClient;
+    @Autowired private RestTemplate restTemplate;
+    @Autowired private ChatClient chatClient;
 
     @Value("${service.transcription.url}")
-    private String pythonTranscriptionUrl;  // e.g. http://localhost:5000/transcribe
+    private String pythonTranscriptionUrl;   // e.g. http://localhost:5000/transcribe
 
-    public VoiceControlResponse processVoice(MultipartFile audio) throws Exception {
+    public VoiceControlResponse processVoice(MultipartFile audio) throws IOException {
         Path tempFilePath = Files.createTempFile("voice-", audio.getOriginalFilename());
         audio.transferTo(tempFilePath.toFile());
 
         try {
-            // 1. Call Python service directly
+            // 1. Python transcription
             String transcription = callPythonTranscriptionService(tempFilePath.toFile());
             if (transcription == null || transcription.isBlank()) {
                 throw new RuntimeException("Empty transcription from Python service");
             }
 
-            // 2. Send to LLM with @Tool
+            // 2. LLM with tools
             ChatResponse llmResponse = callLlmWithTools(transcription);
 
-            // 3. Extract results
+            // 3. Extract tool results
             UUID noteId = extractUuid(llmResponse, "create_note");
             UUID scheduleId = extractUuid(llmResponse, "create_schedule");
-            String summary = extractString(llmResponse, "summarize_note");
+            String summary = extractString(llmResponse, "create_summary");
 
             return new VoiceControlResponse(
                     noteId,
@@ -88,27 +89,32 @@ public class VoiceControlService {
 
     private ChatResponse callLlmWithTools(String transcription) {
         String prompt = """
-            You are Sandra, my AI secretary.
-            User said: "%s"
+                You are Sandra, my AI secretary.
+                User said: "%s"
 
-            Use tools to:
-            - Create a note
-            - Create a schedule if time is mentioned
-            - Summarize if needed
+                Use tools to:
+                - Create a note
+                - Create a schedule if time is mentioned
+                - Summarize if needed
 
-            Respond with tool calls only.
-            """.formatted(transcription);
+                Respond with tool calls only.
+                """.formatted(transcription);
 
-        return chatClient.call(new Prompt(prompt));
+        return chatClient.prompt()
+            .user(prompt)
+            .tools(new SandraTools())
+            .call()
+            .chatResponse();
     }
 
     private UUID extractUuid(ChatResponse response, String toolName) {
         return response.getResults().stream()
-                .filter(r -> r.getOutput().getContent().contains(toolName))
+                .filter(r -> r.getMetadata().containsKey("functionName")
+                        && toolName.equals(r.getMetadata().get("functionName")))
                 .findFirst()
                 .map(r -> {
                     try {
-                        String json = r.getOutput().getContent();
+                        String json = r.getOutput().getText();
                         String uuid = json.replaceAll(".*\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\".*", "$1");
                         return UUID.fromString(uuid);
                     } catch (Exception e) {
@@ -120,9 +126,10 @@ public class VoiceControlService {
 
     private String extractString(ChatResponse response, String toolName) {
         return response.getResults().stream()
-                .filter(r -> r.getOutput().getContent().contains(toolName))
+                .filter(r -> r.getMetadata().containsKey("functionName")
+                        && toolName.equals(r.getMetadata().get("functionName")))
                 .findFirst()
-                .map(r -> r.getOutput().getContent())
+                .map(r -> r.getOutput().getText())
                 .orElse(null);
     }
 }

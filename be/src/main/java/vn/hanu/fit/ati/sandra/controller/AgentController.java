@@ -2,14 +2,18 @@ package vn.hanu.fit.ati.sandra.controller;
 
 import vn.hanu.fit.ati.sandra.dto.AgentNoteEditResponse;
 import vn.hanu.fit.ati.sandra.dto.AgentScheduleBriefResponse;
+import vn.hanu.fit.ati.sandra.dto.VoiceControlResponse;
+import vn.hanu.fit.ati.sandra.dto.VoiceControlRequest;
 import vn.hanu.fit.ati.sandra.service.AgentService;
 import vn.hanu.fit.ati.sandra.service.VoiceControlService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.io.IOException;
 
 @RestController
 @RequestMapping("/api/agent")

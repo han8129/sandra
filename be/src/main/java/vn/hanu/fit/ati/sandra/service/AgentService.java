@@ -4,7 +4,7 @@ import vn.hanu.fit.ati.sandra.dto.AgentNoteEditResponse;
 import vn.hanu.fit.ati.sandra.dto.AgentScheduleBriefResponse;
 import vn.hanu.fit.ati.sandra.entity.Note;
 import vn.hanu.fit.ati.sandra.entity.Schedule;
-import org.springframework.ai.chat.ChatClient;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,20 +16,19 @@ import java.util.stream.Collectors;
 @Service
 public class AgentService {
 
-    @Autowired
-    private ChatClient chatClient;
-
-    @Autowired
-    private NoteService noteService;
-
-    @Autowired
-    private ScheduleService scheduleService;
+    @Autowired private ChatClient chatClient;
+    @Autowired private NoteService noteService;
+    @Autowired private ScheduleService scheduleService;
 
     public AgentNoteEditResponse editNote(UUID noteId, String instruction) {
         Note note = noteService.getById(noteId);
         String prompt = instruction + "\n\nOriginal note:\n" + note.getContent();
 
-        String edited = chatClient.call(prompt).trim();
+        String edited = chatClient.prompt()
+                .user(prompt)
+                .call()
+                .content()
+                .trim();
 
         return new AgentNoteEditResponse(note.getContent(), edited, instruction);
     }
@@ -49,7 +48,11 @@ public class AgentService {
                 %s
                 """.formatted(eventList);
 
-        String summary = chatClient.call(prompt).trim();
+        String summary = chatClient.prompt()
+                .user(prompt)
+                .call()
+                .content()
+                .trim();
 
         List<AgentScheduleBriefResponse.ScheduleItem> items = schedules.stream()
                 .map(s -> new AgentScheduleBriefResponse.ScheduleItem(
