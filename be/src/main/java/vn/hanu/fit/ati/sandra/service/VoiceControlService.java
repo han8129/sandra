@@ -30,7 +30,7 @@ public class VoiceControlService {
     @Value("${service.transcription.url}")
     private String pythonTranscriptionUrl;   // e.g. http://localhost:5000/transcribe
 
-    public VoiceControlResponse processVoice(MultipartFile audio) throws IOException {
+    public VoiceControlResponse processVoice(MultipartFile audio, String context) throws IOException {
         Path tempFilePath = Files.createTempFile("voice-", audio.getOriginalFilename());
         audio.transferTo(tempFilePath.toFile());
 
@@ -42,7 +42,7 @@ public class VoiceControlService {
             }
 
             // 2. LLM with tools
-            ChatResponse llmResponse = callLlmWithTools(transcription);
+            ChatResponse llmResponse = callLlmWithTools(transcription, context);
 
             // 3. Extract tool results
             UUID noteId = extractUuid(llmResponse, "create_note");
@@ -87,10 +87,12 @@ public class VoiceControlService {
         return dto.getTranscription();
     }
 
-    private ChatResponse callLlmWithTools(String transcription) {
+    private ChatResponse callLlmWithTools(String transcription, String context) {
         String prompt = """
-                You are Sandra, my AI secretary.
-                User said: "%s"
+                You are Sandra, my personal secretary.
+                Here is the context: "%s"
+
+                My instruction: "%s"
 
                 Use tools to:
                 - Create a note
@@ -98,7 +100,7 @@ public class VoiceControlService {
                 - Summarize if needed
 
                 Respond with tool calls only.
-                """.formatted(transcription);
+                """.formatted(transcription, context);
 
         return chatClient.prompt()
             .user(prompt)

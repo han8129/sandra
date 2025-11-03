@@ -6,6 +6,7 @@ import vn.hanu.fit.ati.sandra.dto.VoiceControlResponse;
 import vn.hanu.fit.ati.sandra.dto.VoiceControlRequest;
 import vn.hanu.fit.ati.sandra.service.AgentService;
 import vn.hanu.fit.ati.sandra.service.VoiceControlService;
+import vn.hanu.fit.ati.sandra.service.NoteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
@@ -18,18 +19,14 @@ import java.io.IOException;
 @RestController
 @RequestMapping("/api/agent")
 public class AgentController {
-
-    @Autowired
-    private AgentService agentService;
-
-    @Autowired
-    private VoiceControlService voiceControlService;
-
     @GetMapping("/note-edit/{id}")
     public AgentNoteEditResponse editNote(
                                           @PathVariable UUID id,
                                           @RequestParam String instruction) {
-        return agentService.editNote(id, instruction);
+        var note = noteService.getById(id);
+        var edit = agentService.editNote(note, instruction);
+        var response = new AgentNoteEditResponse(note.getContent(), edit, instruction);
+        return response;
     }
 
     @GetMapping("/schedule/brief")
@@ -43,6 +40,15 @@ public class AgentController {
     public VoiceControlResponse voiceControl(
                                              @Valid @ModelAttribute VoiceControlRequest request) throws IOException {
 
-        return voiceControlService.processVoice(request.audio());
+        return voiceControlService.processVoice(request.audio(), request.context());
     }
+
+    @Autowired
+    private AgentService agentService;
+
+    @Autowired
+    private VoiceControlService voiceControlService;
+
+    @Autowired
+    private NoteService noteService;
 }

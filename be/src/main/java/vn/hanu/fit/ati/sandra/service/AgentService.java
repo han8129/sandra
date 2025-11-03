@@ -15,13 +15,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class AgentService {
-
-    @Autowired private ChatClient chatClient;
-    @Autowired private NoteService noteService;
-    @Autowired private ScheduleService scheduleService;
-
-    public AgentNoteEditResponse editNote(UUID noteId, String instruction) {
-        Note note = noteService.getById(noteId);
+    public String editNote(Note note, String instruction) {
         String prompt = instruction + "\n\nOriginal note:\n" + note.getContent();
 
         String edited = chatClient.prompt()
@@ -30,7 +24,7 @@ public class AgentService {
                 .content()
                 .trim();
 
-        return new AgentNoteEditResponse(note.getContent(), edited, instruction);
+        return edited;
     }
 
     public AgentScheduleBriefResponse briefSchedules(LocalDateTime start, LocalDateTime end) {
@@ -61,4 +55,7 @@ public class AgentService {
 
         return new AgentScheduleBriefResponse(start, end, items, summary);
     }
+    @Autowired private ChatClient chatClient;
+    @Autowired private NoteService noteService;
+    @Autowired private ScheduleService scheduleService;
 }
