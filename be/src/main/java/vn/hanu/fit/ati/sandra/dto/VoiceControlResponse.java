@@ -5,9 +5,9 @@ import java.util.UUID;
 
 public record VoiceControlResponse(
         UUID noteId,
-        String transcription,
+        String instruction,
         String summary,
-        UUID scheduleId,        // null if no time mentioned
+        UUID scheduleId,
         LocalDateTime reminderTime,
         String status
 ) {}

@@ -3,6 +3,7 @@ package vn.hanu.fit.ati.sandra.core;
 import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import vn.hanu.fit.ati.sandra.exception.TranscriptionException;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -51,5 +52,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleIO(IOException ex) {
         return ResponseEntity.status(500)
             .body(Map.of("error", "Audio processing failed: " + ex.getMessage()));
+    }
+
+    @ExceptionHandler(TranscriptionException.class)
+    public ResponseEntity<String> handleTranscriptionError(TranscriptionException ex) {
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body("Unable to transcribe audio at this time. Please try again later.");
     }
 }

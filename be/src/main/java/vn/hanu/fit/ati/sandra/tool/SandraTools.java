@@ -1,17 +1,19 @@
 package vn.hanu.fit.ati.sandra.tool;
 
 import vn.hanu.fit.ati.sandra.entity.*;
-import vn.hanu.fit.ati.sandra.service.*;
+import vn.hanu.fit.ati.sandra.service.ScheduleService;
+import vn.hanu.fit.ati.sandra.service.NoteService;
+import vn.hanu.fit.ati.sandra.service.SummaryService;
+import vn.hanu.fit.ati.sandra.service.AgentService;
 import vn.hanu.fit.ati.sandra.dto.*;
 import vn.hanu.fit.ati.sandra.entity.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Component
+@RequiredArgsConstructor
 public class SandraTools {
     @Tool(name = "create_note", 
           description = "Create a personal note from voice input. Input: content (String – the note text)")
@@ -50,8 +52,8 @@ public class SandraTools {
         return agentService.editNote(note, instruction);
     }
 
-    @Autowired private NoteService noteService;
-    @Autowired private SummaryService summaryService;
-    @Autowired private ScheduleService scheduleService;
-    @Autowired private AgentService agentService;
+    private final NoteService noteService;
+    private final SummaryService summaryService;
+    private final ScheduleService scheduleService;
+    private final AgentService agentService;
 }

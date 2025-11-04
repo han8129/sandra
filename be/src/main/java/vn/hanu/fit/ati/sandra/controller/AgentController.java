@@ -4,8 +4,8 @@ import vn.hanu.fit.ati.sandra.dto.AgentNoteEditResponse;
 import vn.hanu.fit.ati.sandra.dto.AgentScheduleBriefResponse;
 import vn.hanu.fit.ati.sandra.dto.VoiceControlResponse;
 import vn.hanu.fit.ati.sandra.dto.VoiceControlRequest;
+import vn.hanu.fit.ati.sandra.dto.TextControlRequest;
 import vn.hanu.fit.ati.sandra.service.AgentService;
-import vn.hanu.fit.ati.sandra.service.VoiceControlService;
 import vn.hanu.fit.ati.sandra.service.NoteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -40,14 +40,18 @@ public class AgentController {
     public VoiceControlResponse voiceControl(
                                              @Valid @ModelAttribute VoiceControlRequest request) throws IOException {
 
-        return voiceControlService.processVoice(request.audio(), request.context());
+        return agentService.processInstruction(request.audio(), request.context());
+    }
+
+    @PostMapping("/text-control")
+    public VoiceControlResponse textControl(
+                                             @Valid @RequestBody TextControlRequest request) throws IOException {
+
+        return agentService.processInstruction(request.instruction(), request.context());
     }
 
     @Autowired
     private AgentService agentService;
-
-    @Autowired
-    private VoiceControlService voiceControlService;
 
     @Autowired
     private NoteService noteService;
