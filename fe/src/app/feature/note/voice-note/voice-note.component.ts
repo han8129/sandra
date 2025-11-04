@@ -1,5 +1,5 @@
 // src/app/feature/note/voice-note/voice-note.component.ts
-import { Component } from '@angular/core';
+import { Component, output } from '@angular/core';
 import { NoteService } from '@feature/note/note.service';
 import {MatButton} from '@angular/material/button';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -15,6 +15,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 export class VoiceNoteComponent {
   isRecording = false;
   transcript = '';
+  event = output<string>();
   private recognition: any;
 
   constructor(private noteService: NoteService) {
@@ -23,6 +24,7 @@ export class VoiceNoteComponent {
     this.recognition.interimResults = true;
     this.recognition.onresult = (event: any) => {
       this.transcript = event.results[0][0].transcript;
+      this.event.emit(event.results[0][0].transcript)
     };
   }
 

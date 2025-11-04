@@ -11,4 +11,5 @@ import java.util.UUID;
 @Repository
 public interface ScheduleRepository extends JpaRepository<Schedule, UUID> {
     List<Schedule> findByReminderTimeBefore(LocalDateTime now);
+    List<Schedule> findByReminderTimeBetween(LocalDateTime start, LocalDateTime end);
 }

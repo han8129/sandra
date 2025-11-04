@@ -1,66 +1,54 @@
 package vn.hanu.fit.ati.sandra.service;
 
-import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.beans.factory.annotation.Autowired;
+import vn.hanu.fit.ati.sandra.dto.NoteCreateRequest;
+import vn.hanu.fit.ati.sandra.dto.NoteUpdateRequest;
 import vn.hanu.fit.ati.sandra.entity.Note;
-import vn.hanu.fit.ati.sandra.entity.Summary;
-import org.springframework.transaction.annotation.Transactional;
 import vn.hanu.fit.ati.sandra.repository.NoteRepository;
-import vn.hanu.fit.ati.sandra.repository.SummaryRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
-import lombok.extern.slf4j.Slf4j;
 
 @Service
-@Slf4j
 public class NoteService {
+
+    private final NoteRepository repo;
+
+    public NoteService(NoteRepository repo) {
+        this.repo = repo;
+    }
+
     @Transactional
-    public Note create(String text) {
-        var note = new Note();
-        note.setContent(text);
+    public Note create(NoteCreateRequest req) {
+        Note note = new Note();
+        note.setContent(req.content());
         note.setCreatedAt(LocalDateTime.now());
-        noteRepository.save(note);
-        summarize(note);
-        return note;
+        return repo.save(note);
+    }
+
+    public Page<Note> getAll(Pageable pageable) {
+        return repo.findAll(pageable);
+    }
+
+    public Note getById(UUID id) {
+        return repo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found: " + id));
     }
 
     @Transactional
-    public Summary summarize(Note note) {
-        var noteId = note.getId();
-        log.info("Summarizing for note ID: {}", noteId);
-        String prompt = "Summarize the following note in 50 words or less, focusing on key action items: " + note.getContent();
-        String summaryText = model.call(prompt);
-        Summary summary = new Summary();
-        summary.setNote(note);
-        summary.setCreatedAt(LocalDateTime.now());
-        if (summaryText != null && !summaryText.trim().isEmpty()) {
-            summary.setSummary(summaryText);
-        } else
-
-
-{
-            log.warn("No summary generated for note ID: {}", noteId);
-        }
-        summaryRepository.save(summary);
-        log.info("Saved summary for note ID: {}", noteId);
-        return summary;
+    public Note update(UUID id, NoteUpdateRequest req) {
+        Note note = getById(id);
+        note.setContent(req.content());
+        note.setUpdatedAt(LocalDateTime.now());
+        return repo.save(note);
     }
 
-    public String query(String query) {
-        StringBuilder context = new StringBuilder();
-        noteRepository.findAll().forEach(note ->
-                context.append(note.getContent()).append("\n"));
-        String prompt = "Based on personal notes: " + context + "\nAnswer: " + query;
-        return model.call(prompt);
+    @Transactional
+    public void delete(UUID id) {
+        Note note = getById(id);
+        repo.delete(note);
     }
-
-    @Autowired
-    private ChatModel model;
-
-    @Autowired
-    private NoteRepository noteRepository;
-
-    @Autowired
-    private SummaryRepository summaryRepository;
 }
