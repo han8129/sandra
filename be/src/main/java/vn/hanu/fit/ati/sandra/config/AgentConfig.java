@@ -14,7 +14,8 @@ public class AgentConfig {
     @Bean
     public ChatClient chatClient(ChatModel chatModel) {
         return ChatClient.builder(chatModel)
-                .build();
+            .defaultSystem("You are Sandre - my personal secretary")
+            .build();
     }
 
     @Bean

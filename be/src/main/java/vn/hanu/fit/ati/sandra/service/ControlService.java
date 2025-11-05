@@ -17,38 +17,29 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class ControlService {
-    public VoiceControlResponse process(MultipartFile audio, String context) throws IOException {
-            String instruction = transcriptionService.transcribe(audio);
-            if (instruction == null || instruction.isBlank()) {
-                throw new RuntimeException("Empty transcription from service");
-            }
+    private final ChatClient.ChatClientRequestSpec chatClient;
 
-            return process(instruction, context);
+    private final TranscriptionService transcriptionService;
+
+    public ControlService(ChatClient chatClient,
+                          SandraTools tools,
+                          TranscriptionService transcriptionService) {
+        this.chatClient = chatClient.prompt().tools(tools);
+        this.transcriptionService = transcriptionService;
+        
     }
 
-    public VoiceControlResponse process(String instruction, String context) throws IOException {
-            // 2. LLM with tools
-            ChatResponse llmResponse = callLlmWithTools(instruction, context);
-            log.info("LLM response: \n{}", llmResponse);
+    public ChatResponse process(MultipartFile audio, String context) throws IOException {
+        String instruction = transcriptionService.transcribe(audio);
+        if (instruction == null || instruction.isBlank()) {
+            throw new RuntimeException("Empty transcription from service");
+        }
 
-            // 3. Extract tool results
-            UUID noteId = extractUuid(llmResponse, "create_note");
-            UUID scheduleId = extractUuid(llmResponse, "create_schedule");
-            String summary = extractString(llmResponse, "create_summary");
-
-            return new VoiceControlResponse(
-                    noteId,
-                    instruction,
-                    summary,
-                    scheduleId,
-                    null,
-                    "Voice processed via Python + AI agent"
-            );
+        return process(instruction, context);
     }
 
-    private ChatResponse callLlmWithTools(String instruction, String context) {
+    public ChatResponse process(String instruction, String context) throws IOException {
         String prompt = """
-                You are Sandra, my personal secretary.
                 Here is the context: "%s"
 
                 My instruction: "%s"
@@ -56,45 +47,13 @@ public class ControlService {
                 Use tools to:
                 - Create a note
                 - Create a schedule if time is mentioned
-                - Summarize if needed
-
-                Respond with tool calls only.
                 """.formatted(instruction, context);
 
-        return chatClient.prompt()
+        var response = chatClient
             .user(prompt)
-            .tools(this.tools)
             .call()
             .chatResponse();
-    }
 
-    private UUID extractUuid(ChatResponse response, String toolName) {
-        return response.getResults().stream()
-                .filter(r -> r.getMetadata().containsKey("functionName")
-                        && toolName.equals(r.getMetadata().get("functionName")))
-                .findFirst()
-                .map(r -> {
-                    try {
-                        String json = r.getOutput().getText();
-                        String uuid = json.replaceAll(".*\"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\".*", "$1");
-                        return UUID.fromString(uuid);
-                    } catch (Exception e) {
-                        return null;
-                    }
-                })
-                .orElse(null);
+        return response;
     }
-
-    private String extractString(ChatResponse response, String toolName) {
-        return response.getResults().stream()
-                .filter(r -> r.getMetadata().containsKey("functionName")
-                        && toolName.equals(r.getMetadata().get("functionName")))
-                .findFirst()
-                .map(r -> r.getOutput().getText())
-                .orElse(null);
-    }
-
-    @Autowired private ChatClient chatClient;
-    @Autowired private SandraTools tools;
-    @Autowired private TranscriptionService transcriptionService;
 }

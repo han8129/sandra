@@ -5,6 +5,7 @@ import vn.hanu.fit.ati.sandra.dto.AgentScheduleBriefResponse;
 import lombok.extern.slf4j.Slf4j;
 import vn.hanu.fit.ati.sandra.entity.Note;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import vn.hanu.fit.ati.sandra.entity.Schedule;
 import org.springframework.ai.chat.client.ChatClient;
