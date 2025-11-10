@@ -1,0 +1,45 @@
+<div class="mobile-root">
+
+  <!-- Header -->
+  <mat-toolbar color="primary" class="header">
+    <span class="title">Sandra</span>
+  </mat-toolbar>
+
+  <!-- Page content -->
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- FAB with menu -->
+  <button mat-fab
+          color="accent"
+          class="fab"
+          [matMenuTriggerFor]="actionMenu"
+          #menuTrigger="matMenuTrigger"
+          aria-label="Agentic actions">
+    <mat-icon>add</mat-icon>
+  </button>
+
+  <!-- Action menu – defined directly in layout -->
+  <mat-menu #actionMenu="matMenu" class="action-menu">
+    <button mat-menu-item (click)="onVoiceNote()">
+      <mat-icon color="primary">mic</mat-icon>
+      <span>Voice Note</span>
+    </button>
+
+    <button mat-menu-item (click)="onNewSchedule()">
+      <mat-icon color="primary">stadia_controller</mat-icon>
+      <span>Voice Control</span>
+    </button>
+
+    <button mat-menu-item (click)="onResearch()">
+      <mat-icon color="primary">close</mat-icon>
+      <span>Close</span>
+    </button>
+  </mat-menu>
+
+  <!-- Bottom navigation – projected -->
+  <nav mat-tab-nav-bar class="bottom-nav" role="tablist">
+    <ng-content></ng-content>
+  </nav>
+</div>

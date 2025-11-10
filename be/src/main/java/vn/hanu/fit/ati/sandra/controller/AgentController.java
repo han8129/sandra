@@ -63,7 +63,7 @@ public class AgentController {
     }
 
     @PostMapping("/text-control")
-    public ChatResponse textControl(@Valid @RequestBody TextControlRequest request) throws IOException {
+    public ControlResponse textControl(@Valid @RequestBody TextControlRequest request) throws IOException {
         var chatResponse = controlService.process(request.instruction(), request.context());
         Generation result = chatResponse.getResult();
         String aiMessage = result.getOutput().getText();
@@ -78,7 +78,7 @@ public class AgentController {
                 })
             .toList();
 
-        return chatResponse;
+        return new ControlResponse(aiMessage, actions);
 
     }
 

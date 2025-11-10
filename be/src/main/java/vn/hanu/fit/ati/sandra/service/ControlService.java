@@ -47,6 +47,8 @@ public class ControlService {
                 Use tools to:
                 - Create a note
                 - Create a schedule if time is mentioned
+
+                Please provide the list of tool calls in your response
                 """.formatted(instruction, context);
 
         var response = chatClient

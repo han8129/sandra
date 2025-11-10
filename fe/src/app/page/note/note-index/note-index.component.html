@@ -1,6 +1,30 @@
-<p>note-index works!</p>
-<app-voice-note />
-<mat-form-field>
-  <mat-label>Textarea</mat-label>
-  <textarea matInput></textarea>
-</mat-form-field>
+<div class="container">
+  <h2>Take Note</h2>
+
+  <div class="form-group">
+    <label for="context">Context / Notes:</label>
+    <textarea
+      id="context"
+      [(ngModel)]="context"
+      placeholder="e.g., Meeting with client about Q4 goals..."
+      rows="4"
+      class="form-control"></textarea>
+  </div>
+
+  <div class="recorder">
+    <button
+      (click)="isRecording ? stopRecording() : startRecording()"
+      [disabled]="false"
+      [class.recording]="isRecording"
+      class="record-btn">
+        @if (isRecording) {
+        <span>⏹️ Stop & Send</span>
+        } @else {
+        <span>🎤 Start Recording</span>
+        }
+    </button>
+    @if (isRecording) {
+    <p  class="recording-status">🔴 Recording...</p>
+    }
+  </div>
+</div>
