@@ -51,7 +51,6 @@ $font:      system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "H
     font-weight: 500
 
   textarea.form-control
-    width: 100%
     min-height: 66%
     padding: .75rem
     border: 1px solid #ccc
@@ -59,25 +58,3 @@ $font:      system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "H
     font-size: 1rem
     resize: vertical
     box-sizing: border-box
-
-// ── Recorder
-.recorder
-
-  .record-btn
-    +btn-base
-    background: $primary
-    color: #fff
-    box-shadow: $shadow
-
-    &:hover
-      background: darken($primary, 10%)
-      transform: translateY(-1px)
-
-    &.recording
-      background: $danger
-      +pulse($danger)
-
-  .recording-status
-    margin-top: 1rem
-    color: $danger
-    font-weight: bold

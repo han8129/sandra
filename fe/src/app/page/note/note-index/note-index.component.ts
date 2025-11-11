@@ -1,11 +1,17 @@
 import { Component } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { FormsModule } from '@angular/forms'; // ← Import
+import { FormsModule } from '@angular/forms';
+
+import {MatInputModule} from '@angular/material/input';
+import {MatFormFieldModule} from '@angular/material/form-field';
+
 
 @Component({
   selector: 'app-note-index',
   templateUrl: './note-index.component.html',
-    imports: [FormsModule],
+  imports: [FormsModule,
+              MatInputModule,
+              MatFormFieldModule],
   styleUrls: ['./note-index.component.sass']
 })
 export class NoteIndexComponent {
