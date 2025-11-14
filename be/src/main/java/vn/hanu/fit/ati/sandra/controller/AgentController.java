@@ -5,15 +5,22 @@ import vn.hanu.fit.ati.sandra.dto.AgentScheduleBriefResponse;
 import vn.hanu.fit.ati.sandra.dto.VoiceControlResponse;
 import vn.hanu.fit.ati.sandra.dto.VoiceControlRequest;
 import vn.hanu.fit.ati.sandra.dto.TextControlRequest;
+// import vn.hanu.fit.ati.sandra.dto.ControlResponse;
 import vn.hanu.fit.ati.sandra.service.AgentService;
+import vn.hanu.fit.ati.sandra.service.ControlService;
 import vn.hanu.fit.ati.sandra.service.NoteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.Generation;
 import jakarta.validation.Valid;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.List;
+import java.util.Map;
 import java.io.IOException;
 
 @RestController
@@ -37,17 +44,42 @@ public class AgentController {
     }
 
     @PostMapping(value = "/voice-control", consumes = "multipart/form-data")
-    public VoiceControlResponse voiceControl(
-                                             @Valid @ModelAttribute VoiceControlRequest request) throws IOException {
+    public ControlResponse voiceControl(@Valid @ModelAttribute VoiceControlRequest request) throws IOException {
+        var chatResponse = controlService.process(request.audio(), request.context());
+        Generation result = chatResponse.getResult();
+        String aiMessage = result.getOutput().getText();
 
-        return agentService.processInstruction(request.audio(), request.context());
+        var toolCalls = result.getOutput().getToolCalls();
+        var actions = toolCalls.stream()
+            .map(call -> {
+                    String name = call.name();
+                    String args = call.arguments(); // Tool input args
+
+                    return new ToolAction(name, args);
+                })
+            .toList();
+
+        return new ControlResponse(aiMessage, actions);
     }
 
     @PostMapping("/text-control")
-    public VoiceControlResponse textControl(
-                                             @Valid @RequestBody TextControlRequest request) throws IOException {
+    public ControlResponse textControl(@Valid @RequestBody TextControlRequest request) throws IOException {
+        var chatResponse = controlService.process(request.instruction(), request.context());
+        Generation result = chatResponse.getResult();
+        String aiMessage = result.getOutput().getText();
 
-        return agentService.processInstruction(request.instruction(), request.context());
+        var toolCalls = result.getOutput().getToolCalls();
+        var actions = toolCalls.stream()
+            .map(call -> {
+                    String name = call.name();
+                    String args = call.arguments(); // Tool input args
+
+                    return new ToolAction(name, args);
+                })
+            .toList();
+
+        return new ControlResponse(aiMessage, actions);
+
     }
 
     @Autowired
@@ -55,4 +87,14 @@ public class AgentController {
 
     @Autowired
     private NoteService noteService;
+
+    @Autowired
+    private ControlService controlService;
+
+    record ControlResponse(String message,
+                           List<ToolAction> actions) {}
+
+    record ToolAction(String name,
+                      String result) {}
 }
+

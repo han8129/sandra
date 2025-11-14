@@ -9,6 +9,7 @@ import vn.hanu.fit.ati.sandra.dto.*;
 import vn.hanu.fit.ati.sandra.entity.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -16,7 +17,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class SandraTools {
     @Tool(name = "create_note", 
-          description = "Create a personal note from voice input. Input: content (String – the note text)")
+          description = "Create a personal note")
     public UUID createNote(String content) {
         Note note = noteService.create(new NoteCreateRequest(content));
         return note.getId();
@@ -25,12 +26,11 @@ public class SandraTools {
     @Tool(name = "create_schedule", 
           description = """
           Create a reminder. Extract title and reminder time from text.
-          Input:
-          - title: String (e.g., "Call Mom")
-          - reminderTime: String (ISO format, e.g., "2025-11-01T19:00:00")
+
           Time formats: 'at 3 PM', 'tomorrow 9am', 'Nov 5 at 2:30pm' – parse to ISO.
           """)
-    public UUID createSchedule(String title, String reminderTime) {  // String for time (parse in impl if needed)
+    public UUID createSchedule(String title,
+                               @ToolParam(description="ISO format string, e.g \"2025-11-01T19:00:00\"") String reminderTime) {  // String for time (parse in impl if needed)
         LocalDateTime parsedTime = LocalDateTime.parse(reminderTime);  // Add parsing logic as needed
         ScheduleCreateRequest req = new ScheduleCreateRequest(title, null, parsedTime);
         Schedule s = scheduleService.create(req);
@@ -38,14 +38,14 @@ public class SandraTools {
     }
 
     @Tool(name = "create_summary",
-          description = "Create the relationship between a summary and its note. Input: noteId (String UUID), summary (String - the summarized note)")
-    public Summary createSummary(String noteId, String summary) {
+          description = "Create the relationship between a summary and its note")
+    public Summary createSummary(String noteId, @ToolParam(description = "The note summary") String summary) {
         UUID id = UUID.fromString(noteId);
         return summaryService.createSummary(id, summary);
     }
 
     @Tool(name = "suggest_edit",
-          description = "Get the edit suggestion for a note given the instruction. Input: noteId (String UUID), instruction (String - the instruction on how to edit the note)")
+          description = "Get the edit suggestion for a note given the instruction")
     public String getSuggestion(String noteId, String instruction) {
         UUID id = UUID.fromString(noteId);
         var note = noteService.getById(id);
