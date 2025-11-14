@@ -1,5 +1,5 @@
 // src/app/components/file-menu.component.ts
-import { Component, inject, signal } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 // import { NoteStoreService } from '../services/note-store.service';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,13 +12,10 @@ import type { Note } from '@app/feature/note/model/Note';
   standalone: true,
   imports: [MatButtonModule, MatIconModule, MatMenuModule, MatListModule],
   templateUrl: './file-menu.component.html',
-  styleUrl: './file-menu.component.sass',
+  styleUrls: ['./file-menu.component.sass'],
 })
 export class FileMenuComponent {
-  // private store = inject(NoteStoreService);
-  notes(): Note[] {
-    return [];
-  };
+  notes = input<Note[]>([]);
 
   // For long-press
   longPressTimer = signal<number | null>(null);
