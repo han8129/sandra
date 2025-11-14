@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { VoiceNoteComponent } from './voice-note.component';
+import { FileMenuComponent } from './file-menu.component';
 
-describe('VoiceNoteComponent', () => {
-  let component: VoiceNoteComponent;
-  let fixture: ComponentFixture<VoiceNoteComponent>;
+describe('FileMenuComponent', () => {
+  let component: FileMenuComponent;
+  let fixture: ComponentFixture<FileMenuComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [VoiceNoteComponent]
+      imports: [FileMenuComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(VoiceNoteComponent);
+    fixture = TestBed.createComponent(FileMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
