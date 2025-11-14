@@ -1,71 +1,71 @@
-import { Component, ElementRef, ViewChild, contentChild, inject, effect, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  viewChild,
+  inject,
+  effect,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
-import { MatTabLink, MatTabNav } from '@angular/material/tabs';
+import { MatTabNav } from '@angular/material/tabs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 
 import { TranscriptionService } from '@feature/transcription/data/transcription.service';
 @Component({
-    selector: 'app-default-layout',
-    imports: [
-        RouterOutlet,
-        MatButtonModule,
-        MatIconModule,
-        MatMenuModule,
-        MatTabLink,
-        MatTabNav,
-        MatToolbarModule,],
-    templateUrl: './default-layout.component.html',
-    styleUrl: './default-layout.component.sass'
+  selector: 'app-default-layout',
+  imports: [
+    RouterOutlet,
+    MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
+    MatTabNav,
+    MatToolbarModule,
+  ],
+  templateUrl: './default-layout.component.html',
+  styleUrls: ['./default-layout.component.sass'],
 })
 export class DefaultLayoutComponent {
-    private menuTrigger = viewChild.required(MatMenuTrigger);
-    private transcription = inject(TranscriptionService);
-    // Reactive signals
-    isRecording = this.transcription.isRecording;
-    // content = this.context.currentContext;
+  private menuTrigger = viewChild(MatMenuTrigger);
+  private transcription = inject(TranscriptionService);
 
-    // ------------------------------------------------------------------
-    // Menu actions – extend as needed
-    // ------------------------------------------------------------------
-    // Auto-fill input when transcription arrives
-    constructor() {
-        effect(() => {
-            const input = this.getContextInput();
-            const chunks = this.transcription.transcripts();
+  constructor() {
+    effect(() => {
+      const input = this.getContextInput();
+      const chunks = this.transcription.transcripts();
 
-            if (!input || !chunks.length) return;
+      if (!input || !chunks.length) return;
 
-            const last = chunks[chunks.length - 1];
-            const current = input.value;
-            input.value = current ? `${current} ${last}` : last;
-        });
-    }
-    onVoiceNote() {
-        if (this.transcription.isRecording()) {
-            this.transcription.stop();
-        } else {
-            this.transcription.start();
-        }
-
-        // change button icon
-        // disable other option
+      const last = chunks[chunks.length - 1];
+      const current = input.value;
+      input.value = current ? `${current} ${last}` : last;
+    });
+  }
+  onVoiceNote() {
+    if (this.transcription.isRecording()) {
+      this.transcription.stop();
+    } else {
+      this.transcription.start();
     }
 
-    onNewSchedule() {
-        // change button icon
-        // disable other option
-        alert('Opening schedule dialog…');
-    }
+    // change button icon
+    // disable other option
+  }
 
-    onResearch() {
-        this.menuTrigger().closeMenu();
-    }
+  onNewSchedule() {
+    // change button icon
+    // disable other option
+    alert('Opening schedule dialog…');
+  }
 
-    private getContextInput(): HTMLTextAreaElement | null {
-        return document.querySelector('#context') as HTMLTextAreaElement;
-    }
+  onResearch() {
+    const mt = this.menuTrigger();
+    mt?.closeMenu();
+  }
+
+  private getContextInput(): HTMLTextAreaElement | null {
+    return document.querySelector('#context') as HTMLTextAreaElement;
+  }
 }
