@@ -1,1 +1,30 @@
-<p>file-menu works!</p>
+<div class="file-menu">
+
+    <!-- Sticky Create Button -->
+    <button mat-fab color="primary" class="create-btn" (click)="createNote()">
+        <mat-icon>add</mat-icon>
+    </button>
+
+    <!-- Note List -->
+    <mat-list class="note-list">
+        @for (note of notes(); track $index) {
+        <mat-list-item #menuTrigger="matMenuTrigger" [matMenuTriggerFor]="itemMenu"
+            (touchstart)="onTouchStart($event, note, menuTrigger)" (touchend)="onTouchEnd($event, menuTrigger)"
+            (click)="onTap(note)" class="note-item">
+            <span matListItemTitle>{{ note.id }}</span>
+            <span matListItemMeta>#{{ note.id }}</span>
+        </mat-list-item>
+        }
+
+    </mat-list>
+
+    <!-- Submenu -->
+    <mat-menu #itemMenu="matMenu" xPosition="before">
+        <button mat-menu-item (click)="openNote(currentNote().id)">
+            <mat-icon>folder_open</mat-icon> Open
+        </button>
+        <button mat-menu-item (click)="deleteNote(currentNote().id)">
+            <mat-icon>delete</mat-icon> Delete
+        </button>
+    </mat-menu>
+</div>

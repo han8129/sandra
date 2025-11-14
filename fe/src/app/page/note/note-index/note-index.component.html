@@ -1,16 +1,31 @@
-<div class="container">
-  <h2>Take Note</h2>
+<mat-sidenav-container class="h-100">
+  <mat-sidenav #sidenav mode="over">
+    <app-file-menu />
+  </mat-sidenav>
 
-  <div class="w-100">
-  <mat-form-field class="w-100">
-    <mat-label>Context / Notes:</mat-label>
-    <textarea
-      matInput
-      id="context"
-      [(ngModel)]="context"
-      placeholder="e.g., Meeting with client about Q4 goals..."
-      rows="4"
-      class="form-control"></textarea>
-  </mat-form-field>
-  </div>
-</div>
+  <mat-sidenav-content>
+    <button
+      matIconButton
+      (click)="sidenav.toggle()"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+    <div class="container">
+      <h2>Take Note</h2>
+
+      <div class="w-100">
+        <mat-form-field class="w-100">
+          <mat-label>Context / Notes:</mat-label>
+          <textarea
+            matInput
+            id="context"
+            [(ngModel)]="context"
+            placeholder="e.g., Meeting with client about Q4 goals..."
+            rows="4"
+            class="form-control"
+          ></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>
