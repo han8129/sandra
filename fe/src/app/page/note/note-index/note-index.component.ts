@@ -5,12 +5,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatButtonModule } from '@angular/material/button';
-import {MatIconModule} from '@angular/material/icon';
-
+import { MatIconModule } from '@angular/material/icon';
 
 import { FileMenuComponent } from '@feature/note/component/file-menu/file-menu.component';
 import { NoteService, Page } from '@feature/note/data/note.service';
 import { Note } from '@feature/note/model/Note';
+import { Context } from '@app/shared/model/Context';
 
 @Component({
   selector: 'app-note-index',
@@ -22,18 +22,50 @@ import { Note } from '@feature/note/model/Note';
     FileMenuComponent,
     MatSidenavModule,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
   ],
   styleUrls: ['./note-index.component.sass'],
 })
 export class NoteIndexComponent {
   private noteService = inject(NoteService);
   notes: Note[] = [];
-  context = "";
+  context = signal<Context>({ id: null, content: '', summary: '' });
 
   constructor() {
-    this.noteService.getAll().subscribe((p: Page<Note>) => {
-      this.notes = (p.content || []);
+    this.reloadNotes();
+  }
+
+  onOpen(id: string) {
+    this.noteService.get(id).subscribe((n) => {
+      if (n)
+        this.context.update((oldVal) => ({
+          id: n.id,
+          content: n.content,
+          summary: oldVal.summary,
+        }));
     });
+  }
+
+  onDelete(id: string) {
+    this.noteService.delete(id).subscribe(() => {
+
+      // clear current context
+      this.clearContext();
+      this.reloadNotes();
+    });
+  }
+
+  onCreate() {
+    this.clearContext()
+  }
+
+  private reloadNotes() {
+    this.noteService.getAll().subscribe((p: Page<Note>) => {
+      this.notes = p.content || [];
+    });
+  }
+
+  private clearContext() {
+    this.context.set({ id: null, content: '', summary: '' });
   }
 }

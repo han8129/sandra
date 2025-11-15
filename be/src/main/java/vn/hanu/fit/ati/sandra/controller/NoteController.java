@@ -25,8 +25,8 @@ public class NoteController {
     // GET /api/notes?page=0&size=10
     @GetMapping
     public Page<Note> getAll(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
         return service.getAll(PageRequest.of(page, size));
     }
 
@@ -41,22 +41,20 @@ public class NoteController {
 
     // GET /api/notes/{id}
     @GetMapping("/{id}")
-    public Note get(@PathVariable UUID id) {
+    public Note get(@PathVariable(name = "id") UUID id) {
         return service.getById(id);
     }
 
     // PUT /api/notes/{id}
     @PutMapping("/{id}")
-    public Note update(@PathVariable UUID id,
+    public Note update(@PathVariable(name = "id") UUID id,
                        @Valid @RequestBody NoteUpdateRequest req) {
         return service.update(id, req);
     }
 
     // DELETE /api/notes/{id}
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id
-
-) {
+    public ResponseEntity<Void> delete(@PathVariable(name = "id") UUID id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

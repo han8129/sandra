@@ -1,13 +1,15 @@
 <mat-sidenav-container class="h-100">
   <mat-sidenav #sidenav mode="over">
-    <app-file-menu [notes]="notes" />
+    <app-file-menu
+      [notes]="notes"
+      (openNote)="onOpen($event)"
+      (deleteNote)="onDelete($event)"
+      (createNote)="onCreate()"
+    />
   </mat-sidenav>
 
   <mat-sidenav-content>
-    <button
-      matIconButton
-      (click)="sidenav.toggle()"
-    >
+    <button matIconButton (click)="sidenav.toggle()">
       <mat-icon>menu</mat-icon>
     </button>
     <div class="container">
@@ -19,7 +21,7 @@
           <textarea
             matInput
             id="context"
-            [(ngModel)]="context"
+            [(ngModel)]="context().content"
             placeholder="e.g., Meeting with client about Q4 goals..."
             rows="4"
             class="form-control"

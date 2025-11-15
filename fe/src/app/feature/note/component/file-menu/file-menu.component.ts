@@ -1,5 +1,5 @@
 // src/app/components/file-menu.component.ts
-import { Component, input, signal } from '@angular/core';
+import { Component, input, signal, output } from '@angular/core';
 // import { NoteStoreService } from '../services/note-store.service';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,39 +17,31 @@ import type { Note } from '@app/feature/note/model/Note';
 export class FileMenuComponent {
   notes = input<Note[]>([]);
 
+  openNote = output<string>();
+  deleteNote = output<string>();
+  createNote = output<void>();
+
   // For long-press
   longPressTimer = signal<number | null>(null);
   currentNote = signal<any>(null);
 
-  createNote() {
-    const title = prompt('Note title:') || 'Untitled';
-    // this.store.add(title);
+  onCreateNote() {
+    this.createNote.emit();
   }
 
-  openNote(id: string) {
-    // const note = this.store.get(id);
-    // if (note) {
-    //   const input = document.querySelector('#noteInput') as HTMLTextAreaElement;
-    //   if (input) input.value = note.content;
-    // }
+  // Emitters
+  emitOpenNote(id: string) {
+    this.openNote.emit(id);
   }
 
-  deleteNote(id: string) {
+  emitDeleteNote(id: string) {
     if (confirm('Delete note?')) {
-      // this.store.delete(id);
+      this.deleteNote.emit(id);
     }
   }
 
   // Touch events
-  onTouchStart(event: TouchEvent, note: any, trigger: MatMenuTrigger) {
-    event.preventDefault();
-    this.currentNote.set(note);
-
-    const timer = window.setTimeout(() => {
-      trigger.openMenu();
-    }, 500); // 500ms long-press
-
-    this.longPressTimer.set(timer);
+  onTouchStart(event: Event, note: any, trigger: MatMenuTrigger) {
   }
 
   onTouchEnd(event: TouchEvent, trigger: MatMenuTrigger) {
@@ -61,7 +53,9 @@ export class FileMenuComponent {
     }
   }
 
-  onTap(note: any) {
-    this.openNote(note.id);
+  onTap(event: Event, note: Note, trigger: MatMenuTrigger) {
+    this.currentNote.set(note);
+
+    trigger.openMenu();
   }
 }
