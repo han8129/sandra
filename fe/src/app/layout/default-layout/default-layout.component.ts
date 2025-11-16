@@ -10,7 +10,6 @@ import { RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
-import { MatTabNav } from '@angular/material/tabs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 
 import { TranscriptionService } from '@feature/transcription/data/transcription.service';
@@ -21,7 +20,6 @@ import { TranscriptionService } from '@feature/transcription/data/transcription.
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
-    MatTabNav,
     MatToolbarModule,
   ],
   templateUrl: './default-layout.component.html',

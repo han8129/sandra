@@ -1,11 +1,11 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { IndexComponent } from '@page/schedule/index/index.component'
+import { ScheduleIndexComponent } from '@page/schedule/schedule-index/schedule-index.component'
 import { ScheduleService } from '@feature/schedule/data/schedule.service';
 
 
 const routes: Routes = [
-  { path: '', component: IndexComponent }
+  { path: '', component: ScheduleIndexComponent }
 ];
 
 @NgModule({

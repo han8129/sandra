@@ -1,0 +1,65 @@
+<mat-sidenav-container class="h-100">
+  <mat-sidenav #sidenav mode="over">
+    <button mat-flat-button (click)="onCreate()">
+      <mat-icon>add</mat-icon>
+      <span>New Event</span>
+    </button>
+
+    <mat-list>
+      @for (schedule of schedules; track schedule.id) {
+      <button mat-list-item (click)="onOpen(schedule.id)">
+        <mat-icon matListItemIcon>event</mat-icon>
+        <span matListItemTitle>{{ schedule.title }}</span>
+        <span matListItemLine>{{
+          schedule.reminderTime | date : "short"
+        }}</span>
+        <button
+          mat-icon-button
+          (click)="onDelete(schedule.id); $event.stopPropagation()"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </button>
+      }
+    </mat-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <button mat-icon-button (click)="sidenav.toggle()">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <div class="container">
+      <h2>Schedule Events</h2>
+
+      <div class="w-100">
+        <mat-form-field class="w-100">
+          <mat-label>Title:</mat-label>
+          <input
+            matInput
+            id="title"
+            [(ngModel)]="context().title"
+            placeholder="e.g., Team Meeting"
+            class="form-control"
+          />
+        </mat-form-field>
+      </div>
+
+      <div class="w-100">
+        <mat-form-field class="w-100">
+          <mat-label>Date & Time:</mat-label>
+          <input
+            matInput
+            type="datetime-local"
+            id="reminderTime"
+            [(ngModel)]="context().reminderTime"
+            class="form-control"
+          />
+        </mat-form-field>
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <button mat-flat-button color="primary" (click)="onSave()">Save</button>
+      </div>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

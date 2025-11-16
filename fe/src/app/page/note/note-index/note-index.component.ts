@@ -8,9 +8,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
 import { FileMenuComponent } from '@feature/note/component/file-menu/file-menu.component';
-import { NoteService, Page } from '@feature/note/data/note.service';
+import { NoteService } from '@feature/note/data/note.service';
 import { Note } from '@feature/note/model/Note';
 import { Context } from '@app/shared/model/Context';
+import type { Page } from '@shared/model/Pagination';
 
 @Component({
   selector: 'app-note-index',
@@ -57,6 +58,13 @@ export class NoteIndexComponent {
 
   onCreate() {
     this.clearContext()
+  }
+
+  onSave() {
+    this.noteService.create(this.context().content).subscribe(() => {
+      this.clearContext();
+      this.reloadNotes();
+    });
   }
 
   private reloadNotes() {

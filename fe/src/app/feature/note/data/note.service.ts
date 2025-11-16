@@ -4,14 +4,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, throwError} from 'rxjs';
 import { environment } from '@environments/environment';
 import { Note } from '@feature/note/model/Note';
-
-export interface Page<T> {
-  content: T[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
-  size: number;
-}
+import { Page } from '@shared/model/Pagination';
 
 @Injectable({ providedIn: 'root' })
 export class NoteService {

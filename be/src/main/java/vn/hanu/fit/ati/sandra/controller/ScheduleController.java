@@ -26,8 +26,8 @@ public class ScheduleController {
     // GET /api/schedules?page=0&size=10
     @GetMapping
     public Page<Schedule> getAll(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
         return service.getAll(PageRequest.of(page, size));
     }
 
@@ -41,21 +41,21 @@ public class ScheduleController {
     }
 
     // GET /api/schedules/{id}
-    @GetMapping("/{id}")
-    public Schedule get(@PathVariable UUID id) {
+    @GetMapping("{id}")
+    public Schedule get(@PathVariable(name = "id") UUID id) {
         return service.getById(id);
     }
 
     // PUT /api/schedules/{id}
     @PutMapping("/{id}")
-    public Schedule update(@PathVariable UUID id,
+    public Schedule update(@PathVariable(name = "id") UUID id,
                            @Valid @RequestBody ScheduleUpdateRequest req) {
         return service.update(id, req);
     }
 
     // DELETE /api/schedules/{id}
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<Void> delete(@PathVariable(name = "id") UUID id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
