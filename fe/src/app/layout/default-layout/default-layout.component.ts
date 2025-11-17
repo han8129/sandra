@@ -13,6 +13,7 @@ import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 
 import { TranscriptionService } from '@feature/transcription/data/transcription.service';
+import { ContextService } from '@app/shared/data/context.service';
 @Component({
   selector: 'app-default-layout',
   imports: [
@@ -28,6 +29,7 @@ import { TranscriptionService } from '@feature/transcription/data/transcription.
 export class DefaultLayoutComponent {
   private menuTrigger = viewChild(MatMenuTrigger);
   private transcription = inject(TranscriptionService);
+  context = inject(ContextService);
 
   constructor() {
     effect(() => {
@@ -64,6 +66,6 @@ export class DefaultLayoutComponent {
   }
 
   private getContextInput(): HTMLTextAreaElement | null {
-    return document.querySelector('#context') as HTMLTextAreaElement;
+    return document.querySelector('#voice-input') as HTMLTextAreaElement;
   }
 }

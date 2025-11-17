@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import type { Context } from '@shared/model/Context';
 
-@Injectable(providedIn: 'root')
+@Injectable({ providedIn: 'root' })
 export class ContextService {
     private _context = signal<Context>({id: null, content: "", summary: ""});
     currentContext = this._context.asReadonly();

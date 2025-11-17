@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { MatInputModule } from '@angular/material/input';
@@ -12,6 +12,7 @@ import { NoteService } from '@feature/note/data/note.service';
 import { Note } from '@feature/note/model/Note';
 import { Context } from '@app/shared/model/Context';
 import type { Page } from '@shared/model/Pagination';
+import { ContextService } from '@app/shared/data/context.service';
 
 @Component({
   selector: 'app-note-index',
@@ -29,11 +30,22 @@ import type { Page } from '@shared/model/Pagination';
 })
 export class NoteIndexComponent {
   private noteService = inject(NoteService);
+  private contextService = inject(ContextService);
   notes: Note[] = [];
   context = signal<Context>({ id: null, content: '', summary: '' });
+  transcription = signal<string>('');
 
   constructor() {
     this.reloadNotes();
+    effect(() => {
+      const current = this.context();
+      let content = "";
+
+      content += (current.id ) ? `Note ID: ${current.id}` : "";
+      content += `Content: ${current.content}`;
+
+      this.contextService.setContent(content);
+    });
   }
 
   onOpen(id: string) {
@@ -49,7 +61,6 @@ export class NoteIndexComponent {
 
   onDelete(id: string) {
     this.noteService.delete(id).subscribe(() => {
-
       // clear current context
       this.clearContext();
       this.reloadNotes();
@@ -57,7 +68,7 @@ export class NoteIndexComponent {
   }
 
   onCreate() {
-    this.clearContext()
+    this.clearContext();
   }
 
   onSave() {
