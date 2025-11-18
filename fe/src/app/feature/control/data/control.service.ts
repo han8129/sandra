@@ -15,7 +15,7 @@ export class ControlService {
   private apiUrl = `${environment.apiBaseUrl}/agent/text-control`;
 
   process(command: string, context: string): Promise<any> {
-    const body = { command, context };
+    const body = { instruction: command, context };
     return firstValueFrom(this.http.post<any>(this.apiUrl, body));
   }
 }

@@ -14,6 +14,9 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 
 import { TranscriptionService } from '@feature/transcription/data/transcription.service';
 import { ContextService } from '@app/shared/data/context.service';
+import { TranscriptionEvent } from '@app/feature/transcription/event/transcription.event';
+import { NotificationService } from '@app/core/notification/notification.service';
+import { ControlService } from '@app/feature/control/data/control.service';
 @Component({
   selector: 'app-default-layout',
   imports: [
@@ -29,18 +32,19 @@ import { ContextService } from '@app/shared/data/context.service';
 export class DefaultLayoutComponent {
   private menuTrigger = viewChild(MatMenuTrigger);
   private transcription = inject(TranscriptionService);
-  context = inject(ContextService);
+  private transcriptionEvent = inject(TranscriptionEvent);
+  private context = inject(ContextService);
+  private notification = inject(NotificationService);
+  private control = inject(ControlService);
 
   constructor() {
     effect(() => {
-      const input = this.getContextInput();
       const chunks = this.transcription.transcripts();
 
-      if (!input || !chunks.length) return;
+      if (!chunks.length) return;
 
       const last = chunks[chunks.length - 1];
-      const current = input.value;
-      input.value = current ? `${current} ${last}` : last;
+      this.transcriptionEvent.emit(last);
     });
   }
   onVoiceNote() {
@@ -54,18 +58,16 @@ export class DefaultLayoutComponent {
     // disable other option
   }
 
-  onNewSchedule() {
+  onVoiceControl() {
     // change button icon
     // disable other option
     alert('Opening schedule dialog…');
   }
 
-  onResearch() {
-    const mt = this.menuTrigger();
-    mt?.closeMenu();
-  }
+  onChat() {
+    const intstruction = prompt('Enter your message:') ?? "";
 
-  private getContextInput(): HTMLTextAreaElement | null {
-    return document.querySelector('#voice-input') as HTMLTextAreaElement;
+    this.notification.showInfo('Message sent: ' + intstruction);
+    this.control.process(intstruction, this.context.currentContext().content);
   }
 }

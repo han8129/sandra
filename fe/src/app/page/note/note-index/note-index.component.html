@@ -21,7 +21,8 @@
           <textarea
             matInput
             id="voice-input"
-            [(ngModel)]="context().content"
+            [value]="context().content"
+            (input)="onContentChange($event)"
             placeholder="e.g., Meeting with client about Q4 goals..."
             rows="4"
             class="form-control"

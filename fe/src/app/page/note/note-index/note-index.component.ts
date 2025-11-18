@@ -1,5 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, effect, inject, model, signal } from '@angular/core';
 
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,12 +12,12 @@ import { Note } from '@feature/note/model/Note';
 import { Context } from '@app/shared/model/Context';
 import type { Page } from '@shared/model/Pagination';
 import { ContextService } from '@app/shared/data/context.service';
+import { TranscriptionEvent } from '@app/feature/transcription/event/transcription.event';
 
 @Component({
   selector: 'app-note-index',
   templateUrl: './note-index.component.html',
   imports: [
-    FormsModule,
     MatInputModule,
     MatFormFieldModule,
     FileMenuComponent,
@@ -31,31 +30,38 @@ import { ContextService } from '@app/shared/data/context.service';
 export class NoteIndexComponent {
   private noteService = inject(NoteService);
   private contextService = inject(ContextService);
+  private transcriptionEvent = inject(TranscriptionEvent);
   notes: Note[] = [];
-  context = signal<Context>({ id: null, content: '', summary: '' });
-  transcription = signal<string>('');
+  context = model<Context>({ id: null, content: '', summary: '' });
 
   constructor() {
     this.reloadNotes();
     effect(() => {
-      const current = this.context();
-      let content = "";
+      const transcription = this.transcriptionEvent.consume();
+      if (!transcription) return;
 
-      content += (current.id ) ? `Note ID: ${current.id}` : "";
-      content += `Content: ${current.content}`;
+      const currentContext = this.context();
+      const content = currentContext.content
+        ? `${currentContext.content} ${transcription}`
+        : transcription;
 
-      this.contextService.setContent(content);
+      this.updateContent(content);
     });
   }
 
   onOpen(id: string) {
     this.noteService.get(id).subscribe((n) => {
-      if (n)
-        this.context.update((oldVal) => ({
+      if (n) {
+        const current = this.context();
+        this.context.set({
           id: n.id,
           content: n.content,
-          summary: oldVal.summary,
-        }));
+          summary: current.summary,
+        });
+
+        this.contextService.setContent(n.content);
+        this.contextService.setId(n.id);
+      }
     });
   }
 
@@ -69,6 +75,16 @@ export class NoteIndexComponent {
 
   onCreate() {
     this.clearContext();
+  }
+
+  onContentChange($event: Event) {
+    const target = $event.target as HTMLTextAreaElement;
+    this.updateContent(target.value);
+  }
+
+  updateContent(value: string) {
+    this.context.update((current) => ({ ...current, content: value }));
+    this.contextService.setContent(value);
   }
 
   onSave() {
