@@ -2,7 +2,6 @@ package vn.hanu.fit.ati.sandra.controller;
 
 import vn.hanu.fit.ati.sandra.dto.AgentNoteEditResponse;
 import vn.hanu.fit.ati.sandra.dto.AgentScheduleBriefResponse;
-import vn.hanu.fit.ati.sandra.dto.VoiceControlResponse;
 import vn.hanu.fit.ati.sandra.dto.VoiceControlRequest;
 import vn.hanu.fit.ati.sandra.dto.TextControlRequest;
 // import vn.hanu.fit.ati.sandra.dto.ControlResponse;
@@ -12,15 +11,12 @@ import vn.hanu.fit.ati.sandra.service.NoteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.Generation;
 import jakarta.validation.Valid;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.List;
-import java.util.Map;
 import java.io.IOException;
 
 @RestController

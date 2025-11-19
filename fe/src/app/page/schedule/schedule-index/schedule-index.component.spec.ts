@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { IndexComponent } from './index.component';
+import { ScheduleIndexComponent } from './schedule-index.component';
 
-describe('IndexComponent', () => {
-  let component: IndexComponent;
-  let fixture: ComponentFixture<IndexComponent>;
+describe('ScheduleIndexComponent', () => {
+  let component: ScheduleIndexComponent;
+  let fixture: ComponentFixture<ScheduleIndexComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [IndexComponent]
+      imports: [ScheduleIndexComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(IndexComponent);
+    fixture = TestBed.createComponent(ScheduleIndexComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

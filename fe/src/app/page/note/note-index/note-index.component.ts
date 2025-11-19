@@ -1,73 +1,108 @@
-import { Component } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
+import { Component, effect, inject, model, signal } from '@angular/core';
 
-import {MatInputModule} from '@angular/material/input';
-import {MatFormFieldModule} from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatButton, MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
+import { FileMenuComponent } from '@feature/note/component/file-menu/file-menu.component';
+import { NoteService } from '@feature/note/data/note.service';
+import { Note } from '@feature/note/model/Note';
+import { Context } from '@app/shared/model/Context';
+import type { Page } from '@shared/model/Pagination';
+import { ContextService } from '@app/shared/data/context.service';
+import { VoiceNoteEvent } from '@app/feature/transcription/event/voice-note.event';
 
 @Component({
   selector: 'app-note-index',
   templateUrl: './note-index.component.html',
-  imports: [FormsModule,
-              MatInputModule,
-              MatFormFieldModule],
-  styleUrls: ['./note-index.component.sass']
+  imports: [
+    MatInputModule,
+    MatFormFieldModule,
+    FileMenuComponent,
+    MatSidenavModule,
+    MatIconModule,
+    MatButtonModule
+  ],
+  styleUrls: ['./note-index.component.sass'],
 })
 export class NoteIndexComponent {
-  context = '';
-  isRecording = false;
-  mediaRecorder: MediaRecorder | null = null;
-  audioChunks: Blob[] = [];
+  private noteService = inject(NoteService);
+  private contextService = inject(ContextService);
+  private transcriptionEvent = inject(VoiceNoteEvent);
+  notes: Note[] = [];
+  context = model<Context>({ id: null, content: '', summary: '' });
 
-  constructor(private http: HttpClient) {}
+  constructor() {
+    this.reloadNotes();
+    this.contextService.clear();
 
-  async startRecording() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      this.mediaRecorder = new MediaRecorder(stream);
-      this.audioChunks = [];
+    effect(() => {
+      const transcription = this.transcriptionEvent.consume();
+      if (!transcription) return;
 
-      this.mediaRecorder.ondataavailable = (event) => {
-        this.audioChunks.push(event.data);
-      };
+      const currentContext = this.context();
+      const content = currentContext.content
+        ? `${currentContext.content} ${transcription}`
+        : transcription;
 
-      this.mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
-        this.sendAudio(audioBlob);
-      };
-
-      this.mediaRecorder.start();
-      this.isRecording = true;
-    } catch (err) {
-      alert('Microphone access denied or unavailable.');
-      console.error(err);
-    }
+      this.updateContent(content);
+    });
   }
 
-  stopRecording() {
-    if (this.mediaRecorder && this.isRecording) {
-      this.mediaRecorder.stop();
-      this.mediaRecorder.stream.getTracks().forEach(track => track.stop());
-      this.isRecording = false;
-    }
+  onOpen(id: string) {
+    this.noteService.get(id).subscribe((n) => {
+      if (n) {
+        const current = this.context();
+        this.context.set({
+          id: n.id,
+          content: n.content,
+          summary: current.summary,
+        });
+
+        this.contextService.setNoteContent(n.content);
+        this.contextService.setNoteId(n.id);
+      }
+    });
   }
 
-  sendAudio(audioBlob: Blob) {
-    const formData = new FormData();
-    formData.append('audio', audioBlob, 'recording.webm');
-    formData.append('context', this.context);
+  onDelete(id: string) {
+    this.noteService.delete(id).subscribe(() => {
+      // clear current context
+      this.clearContext();
+      this.reloadNotes();
+    });
+  }
 
-    this.http.post('http://localhost:8080/api/agent/voice-control', formData)
-      .subscribe({
-        next: (response) => {
-          console.log('Upload successful', response);
-          alert('Voice note sent successfully!');
-        },
-        error: (err) => {
-          console.error('Upload failed', err);
-          alert('Failed to send voice note.');
-        }
-      });
+  onCreate() {
+    this.clearContext();
+  }
+
+  onContentChange($event: Event) {
+    const target = $event.target as HTMLTextAreaElement;
+    this.updateContent(target.value);
+  }
+
+  updateContent(value: string) {
+    this.context.update((current) => ({ ...current, content: value }));
+    this.contextService.setNoteContent(value);
+  }
+
+  onSave() {
+    this.noteService.create(this.context().content).subscribe(() => {
+      this.clearContext();
+      this.reloadNotes();
+    });
+  }
+
+  private reloadNotes() {
+    this.noteService.getAll().subscribe((p: Page<Note>) => {
+      this.notes = p.content || [];
+    });
+  }
+
+  private clearContext() {
+    this.context.set({ id: null, content: '', summary: '' });
   }
 }

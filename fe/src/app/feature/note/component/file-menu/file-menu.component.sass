@@ -1,0 +1,36 @@
+.file-menu
+  min-width: 280px
+  height: 100%
+  background: var(--mat-grey-50)
+  border-right: 1px solid var(--mat-grey-300)
+  display: flex
+  flex-direction: column
+  z-index: 100
+  touch-action: manipulation
+
+.create-btn
+  position: sticky
+  top: 1rem
+  left: 1rem
+  margin: 1rem
+  z-index: 10
+
+.note-list
+  flex: 1
+  overflow-y: auto
+  margin-top: 4rem
+
+.note-item
+  cursor: pointer
+  padding-left: 0.75rem
+  padding-right: 0.75rem
+  padding-top: 0.75rem
+  padding-bottom: 0.75rem
+  user-select: none
+  -webkit-tap-highlight-color: transparent
+
+  &:active
+    background: var(--mat-grey-200)
+
+  mat-icon
+    font-size: 1.1rem

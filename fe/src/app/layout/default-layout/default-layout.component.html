@@ -11,12 +11,8 @@
   </main>
 
   <!-- FAB with menu -->
-  <button mat-fab
-          color="accent"
-          class="fab"
-          [matMenuTriggerFor]="actionMenu"
-          #menuTrigger="matMenuTrigger"
-          aria-label="Agentic actions">
+  <button mat-fab color="accent" class="fab" [matMenuTriggerFor]="actionMenu" #menuTrigger="matMenuTrigger"
+    aria-label="Agentic actions">
     <mat-icon>add</mat-icon>
   </button>
 
@@ -27,19 +23,58 @@
       <span>Voice Note</span>
     </button>
 
-    <button mat-menu-item (click)="onNewSchedule()">
-      <mat-icon color="primary">stadia_controller</mat-icon>
+    <button mat-menu-item (click)="onVoiceControl()">
+      <mat-icon color="primary">app_shortcut</mat-icon>
       <span>Voice Control</span>
     </button>
 
-    <button mat-menu-item (click)="onResearch()">
-      <mat-icon color="primary">close</mat-icon>
-      <span>Close</span>
+    <button mat-menu-item (click)="onChat()">
+      <mat-icon color="primary">chat</mat-icon>
+      <span>Text Control</span>
     </button>
   </mat-menu>
 
+  <!-- Inline confirm dialog template -->
+  <ng-template #confirmDialog let-data>
+    <h2 mat-dialog-title>Confirm</h2>
+    <mat-dialog-content>{{ data.message }}</mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button (click)="closeDialog(false)">No</button>
+      <button mat-raised-button color="primary" (click)="closeDialog(true)">Yes</button>
+    </mat-dialog-actions>
+  </ng-template>
+
+  <!-- Inline chat input dialog template -->
+  <ng-template #chatDialog let-data>
+    <h2 mat-dialog-title>Send Message</h2>
+    <mat-dialog-content>
+      <textarea id="chatInput" #chatInput class="w-100" rows="4" placeholder="Enter your instruction"></textarea>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button (click)="closeDialog(null)">Cancel</button>
+      <button mat-raised-button color="primary" (click)="closeDialog(chatInput.value)">Send</button>
+    </mat-dialog-actions>
+  </ng-template>
+
+  <!-- Inline recording status dialog template -->
+  <ng-template #recordingDialog let-data>
+    <h2 mat-dialog-title>
+      <mat-icon class="recording-indicator">mic</mat-icon>
+      Recording...
+    </h2>
+    <mat-dialog-content>
+      <p>Listening for your voice. Speak clearly.</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="center">
+      <button mat-raised-button color="warn" (click)="stopRecording()">
+        <mat-icon>stop</mat-icon>
+        Stop Recording
+      </button>
+    </mat-dialog-actions>
+  </ng-template>
+
   <!-- Bottom navigation – projected -->
-  <nav mat-tab-nav-bar class="bottom-nav" role="tablist">
+  <nav class="bottom-nav" role="navigation">
     <ng-content></ng-content>
   </nav>
 </div>
