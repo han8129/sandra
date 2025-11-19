@@ -1,4 +1,4 @@
-import { Component, inject, model, signal } from '@angular/core';
+import { Component, effect, inject, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -15,6 +15,7 @@ import { ScheduleService } from '@feature/schedule/data/schedule.service';
 import { Schedule } from '@feature/schedule/model/Schedule';
 import { Page } from '@shared/model/Pagination';
 import { ContextService } from '@app/shared/data/context.service';
+import { VoiceNoteEvent } from '@app/feature/transcription/event/voice-note.event';
 
 interface ScheduleContext {
   id: string | null;
@@ -44,10 +45,23 @@ export class ScheduleIndexComponent {
   schedules: Schedule[] = [];
   context = model<ScheduleContext>({ id: null, title: '', reminderTime: '' });
   private contextService = inject(ContextService);
+  private voiceNoteEvent = inject(VoiceNoteEvent);
 
   constructor() {
     this.reloadSchedules();
     this.contextService.clear();
+
+    effect(() => {
+      const transcription = this.voiceNoteEvent.consume();
+      if (!transcription) return;
+
+      const currentContext = this.context();
+      const title = currentContext.title
+        ? `${currentContext.title} ${transcription}`
+        : transcription;
+
+      this.updateTitle(title);
+    });
   }
 
   onOpen(id: string) {

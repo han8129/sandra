@@ -3,7 +3,7 @@ import { Component, effect, inject, model, signal } from '@angular/core';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatButtonModule } from '@angular/material/button';
+import { MatButton, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
 import { FileMenuComponent } from '@feature/note/component/file-menu/file-menu.component';
@@ -23,6 +23,7 @@ import { VoiceNoteEvent } from '@app/feature/transcription/event/voice-note.even
     FileMenuComponent,
     MatSidenavModule,
     MatIconModule,
+    MatButtonModule
   ],
   styleUrls: ['./note-index.component.sass'],
 })
