@@ -32,18 +32,18 @@ services:
       context: ../be
       dockerfile: ../env/be/Dockerfile
       args:
-        PORT: ${SERVER_PORT}
+        PORT: ${BE_PORT}
     container_name: sandra_be
     ports:
-      - "8080:8080"
+      - "8080:${BE_PORT}"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/sandra_db
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      GOOGLE_GENAI_API_KEY: ${GOOGLE_GENAI_API_KEY}
+      SPRNG_AI_GOOGLE_GENAI_API_KEY: ${GOOGLE_GENAI_API_KEY}
+      SPRNG_AI_GOOGLE_GENAI_CHAT: ${GOOGLE_GENAI_CHAT_MODEL}
       SERVICE_TRANSCRIPTION_URL: ${SERVICE_TRANSCRIPTION_URL}
-    env_file:
-      - .env
+      SERVER_PORT: ${BE_PORT}
     depends_on:
       db:
         condition: service_healthy
@@ -52,7 +52,7 @@ services:
     networks:
       - sandra-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:${BE_PORT}/actuator/health"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -71,18 +71,17 @@ services:
         PORT: ${TRANSCRIPTION_PORT}
     container_name: sandra_transcription
     ports:
-      - "5000:5000"
+      - "5000:${TRANSCRIPTION_PORT}"
     environment:
         PYTHONUNBUFFERED: 1
         OMP_NUM_THREADS: 1  # Single-threaded for minimal CPU usage
         MKL_NUM_THREADS: 1  # Align with CPU limit
         WHISPER_SIZE: "tiny"  # Optimize memory usage
-    env_file:
-      - .env
+        PORT: ${TRANSCRIPTION_PORT}
     networks:
       - sandra-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:${TRANSCRIPTION_PORT}/health"]
       interval: 30s
       timeout: 10s
       retries: 3

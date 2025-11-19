@@ -1,6 +1,7 @@
 package vn.hanu.fit.ati.sandra.service;
 
 import vn.hanu.fit.ati.sandra.dto.TranscriptionResponse;
+import vn.hanu.fit.ati.sandra.dto.TranscriptionServiceResponse;
 import vn.hanu.fit.ati.sandra.exception.TranscriptionException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,24 +41,24 @@ public class TranscriptionService {
         long start = System.currentTimeMillis();
 
         try {
-            ResponseEntity<TranscriptionResponse> rsp = restTemplate.exchange(
-                    serviceUrl, HttpMethod.POST, request, TranscriptionResponse.class);
+            ResponseEntity<TranscriptionServiceResponse> rsp = restTemplate.exchange(
+                    serviceUrl, HttpMethod.POST, request, TranscriptionServiceResponse.class);
 
             if (rsp.getStatusCode() != HttpStatus.OK || rsp.getBody() == null) {
                 throw new TranscriptionException("Unexpected response: " + rsp.getStatusCode());
             }
 
-            TranscriptionResponse body = rsp.getBody();
-            if (body.getError() != null) {
-                throw new TranscriptionException("Transcription error: " + body.getError());
+            TranscriptionServiceResponse body = rsp.getBody();
+            if (body.error() != null) {
+                throw new TranscriptionException("Transcription error: " + body.error());
             }
 
             log.info("Transcription succeeded | {} ms | {} chars | file={}",
                     System.currentTimeMillis() - start,
-                    body.getTranscription().length(),
-                    body.getTranscription().substring(0, Math.min(50, body.getTranscription().length())) + "...");
+                    body.transcription().length(),
+                    body.transcription().substring(0, Math.min(50, body.transcription().length())) + "...");
 
-            return body.getTranscription();
+            return body.transcription();
 
         } catch (HttpStatusCodeException ex) {
             log.error("Transcription HTTP failure | status={} | {} ms | file={}",

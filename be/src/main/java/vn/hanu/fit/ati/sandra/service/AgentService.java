@@ -56,7 +56,8 @@ public class AgentService {
         return new AgentScheduleBriefResponse(start, end, items, summary);
     }
 
-    @Autowired private ChatClient chatClient;
-    @Autowired private NoteService noteService;
-    @Autowired private ScheduleService scheduleService;
+    @Autowired
+    private ChatClient chatClient;
+    @Autowired
+    private ScheduleService scheduleService;
 }

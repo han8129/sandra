@@ -60,4 +60,5 @@ def transcribe_audio():
     #     logger.info("Deleted temporary audio file: %s", audio_path)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    port = int(os.getenv("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)

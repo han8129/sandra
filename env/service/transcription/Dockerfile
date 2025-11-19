@@ -21,6 +21,7 @@ FROM python:3.11-slim
 WORKDIR /app
 # Install runtime dependencies for ffmpeg and whisper
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
     ffmpeg \
     libgcc1 \
     && apt-get clean \
@@ -35,6 +36,6 @@ ENV PYTHONUNBUFFERED=1
 
 # Use build argument for port
 ARG PORT=5000
-EXPOSE ${PORT}
+EXPOSE ${TRANSCRIPTION_PORT}
 
 ENTRYPOINT ["/app/venv/bin/python", "main.py"]
