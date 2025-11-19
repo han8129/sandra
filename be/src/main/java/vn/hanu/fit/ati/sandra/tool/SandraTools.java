@@ -52,6 +52,16 @@ public class SandraTools {
         return agentService.editNote(note, instruction);
     }
 
+    @Tool(name = "brief_schedules",
+          description = "Get brief summary of schedules between start and end time")
+    public String briefSchedules(
+        @ToolParam(description = "ISO format string") String startDate,
+        @ToolParam(description = "ISO format string") String endDate) {
+        LocalDateTime start = LocalDateTime.parse(startDate);
+        LocalDateTime end = LocalDateTime.parse(endDate);
+        return agentService.briefSchedules(start, end).summary();
+    }
+
     private final NoteService noteService;
     private final SummaryService summaryService;
     private final ScheduleService scheduleService;

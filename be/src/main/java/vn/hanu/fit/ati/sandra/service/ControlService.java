@@ -63,6 +63,10 @@ public class ControlService {
                 4. **suggest_edit**: Use for note editing suggestions
                    - Provide constructive improvements without changing core intent
                    - Suggest formatting, clarity, or organization improvements
+
+                5. **brief_schedules**: Use to get a summary of schedules within a time range
+                   - Input start and end times in ISO 8601 format
+                   - Summarize key events and reminders within that period
                 
                 ## Processing Instructions
                 
