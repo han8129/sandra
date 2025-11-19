@@ -1,57 +1,38 @@
 import { Injectable, signal } from '@angular/core';
-import type { Context } from '@shared/model/Context';
+import { ControlContext } from '@app/feature/agent/model/ControlContext';
 
 @Injectable({ providedIn: 'root' })
 export class ContextService {
-    private _context = signal<Context>({id: null, content: "", summary: ""});
-    currentContext = this._context.asReadonly();
+  private _context = signal<ControlContext>({
+    noteId: null,
+    noteContent: '',
+    scheduleId: null,
+    scheduleTitle: '',
+    scheduleTime: '',
+  });
+  currentContext = this._context.asReadonly();
 
-    // Set or update the current note
-    setContent(value: string) {
-        const current = this._context();
-        const newValue = ({
-            id: current.id,
-            content: value,
-            summary: current.summary
-        })
+  setNoteContent(value: string) {
+    this._context.update((current) => ({ ...current, noteContent: value }));
+  }
 
-        this._context.set(newValue);
-    }
+  setNoteId(value: string | null) {
+    this._context.update((current) => ({ ...current, noteId: value }));
+  }
 
-    setId(value: string | null) {
-        const current = this._context();
-        const newValue = ({
-            id: value,
-            content: current.content,
-            summary: current.summary
-        })
+  setScheduleId(value: string | null) {
+    this._context.update((current) => ({ ...current, scheduleId: value }));
+  }
 
-        this._context.set(newValue);
-    }
+  setScheduleTitle(value: string) {
+    this._context.update((current) => ({ ...current, scheduleTitle: value }));
+  }
 
-    setSummary(value: string) {
-        const current = this._context();
-        const newValue = ({
-            id: current.id,
-            content: current.content,
-            summary: value
-        })
+  setScheduleTime(value: string) {
+    this._context.update((current) => ({ ...current, scheduleTime: value }));
+  }
 
-        this._context.set(newValue);
-    }
-
-    // Append to current note
-    append(text: string) {
-        const current = this._context();
-        const newValue = ({
-            id: current.id,
-            content: `${current.content} ${text}`,
-            summary: current.summary
-        })
-        this._context.set(newValue);
-    }
-
-    clear(): void {
-        this._context.set({id: null, content: "", summary: ""});
-    }
+  clear(): void {
+    this._context.set({noteId: null, noteContent: '', scheduleId: null, scheduleTitle: '', scheduleTime: ''});
+  }
 }

@@ -37,7 +37,8 @@
           <input
             matInput
             id="title"
-            [(ngModel)]="context().title"
+            [value]="context().title"
+            (input)="onTitleChange($event)"
             placeholder="e.g., Team Meeting"
             class="form-control"
           />
@@ -51,7 +52,8 @@
             matInput
             type="datetime-local"
             id="reminderTime"
-            [(ngModel)]="context().reminderTime"
+            [value]="context().reminderTime"
+            (input)="onReminderTimeChange($event)"
             class="form-control"
           />
         </mat-form-field>

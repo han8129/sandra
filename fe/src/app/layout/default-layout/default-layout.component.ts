@@ -14,9 +14,9 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 
 import { TranscriptionService } from '@feature/transcription/data/transcription.service';
 import { ContextService } from '@app/shared/data/context.service';
-import { TranscriptionEvent } from '@app/feature/transcription/event/transcription.event';
+import { VoiceNoteEvent } from '@app/feature/transcription/event/voice-note.event';
 import { NotificationService } from '@app/core/notification/notification.service';
-import { ControlService } from '@app/feature/control/data/control.service';
+import { ControlService } from '@app/feature/agent/data/control.service';
 @Component({
   selector: 'app-default-layout',
   imports: [
@@ -32,10 +32,11 @@ import { ControlService } from '@app/feature/control/data/control.service';
 export class DefaultLayoutComponent {
   private menuTrigger = viewChild(MatMenuTrigger);
   private transcription = inject(TranscriptionService);
-  private transcriptionEvent = inject(TranscriptionEvent);
+  private voiceNoteEvent = inject(VoiceNoteEvent);
   private context = inject(ContextService);
   private notification = inject(NotificationService);
   private control = inject(ControlService);
+  isRecording = this.transcription.isRecording();
 
   constructor() {
     effect(() => {
@@ -44,11 +45,11 @@ export class DefaultLayoutComponent {
       if (!chunks.length) return;
 
       const last = chunks[chunks.length - 1];
-      this.transcriptionEvent.emit(last);
+      this.voiceNoteEvent.emit(last);
     });
   }
   onVoiceNote() {
-    if (this.transcription.isRecording()) {
+    if (this.isRecording) {
       this.transcription.stop();
     } else {
       this.transcription.start();
@@ -65,9 +66,16 @@ export class DefaultLayoutComponent {
   }
 
   onChat() {
-    const intstruction = prompt('Enter your message:') ?? "";
+    const intstruction = prompt('Enter your message:') ?? '';
 
     this.notification.showInfo('Message sent: ' + intstruction);
-    this.control.process(intstruction, this.context.currentContext().content);
+    this.control.process(intstruction, this.context.currentContext()).subscribe({
+      next: (response) => {
+        this.notification.showInfo('Response: ' + response.message);
+      },
+      error: (err) => {
+        this.notification.showError('Error: ' + err.message);
+      },
+    });
   }
 }

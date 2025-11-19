@@ -9,6 +9,7 @@ import {
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { NotificationService } from '@core/notification/notification.service';
+import { ApiError } from '@core/model/ApiError';
 
 /**
  * Global HTTP error interceptor that catches all HTTP errors.
@@ -24,46 +25,33 @@ export class HttpErrorInterceptor implements HttpInterceptor {
   ): Observable<HttpEvent<any>> {
     return next.handle(req).pipe(
       catchError((error: HttpErrorResponse) => {
-        const errorMessage = this.getErrorMessage(error);
-        
-        console.error('HTTP Error Interceptor:', {
-          status: error.status,
-          statusText: error.statusText,
-          message: errorMessage,
-          url: error.url,
-        });
+        // Convert timestamp string to Date if present
+        const body = error.error;
+        if (body && body.timestamp && body.fields && body.error) {
+          error.error.timestamp = new Date(error.error.timestamp);
 
-        // Show user notification
-        this.notificationService.showError(errorMessage);
+          const errorMessage = this.getErrorMessage(error.error as ApiError);
 
-        // Re-throw the error so other handlers/services can catch it if needed
-        return throwError(
-          () => new Error(errorMessage || 'An HTTP error occurred')
-        );
+          console.error('HTTP Error Interceptor:', {
+            status: error.status,
+            statusText: error.statusText,
+            message: errorMessage,
+            url: error.url,
+          });
+
+          this.notificationService.showError(errorMessage);
+        }
+
+        return throwError(() => error);
       })
     );
   }
 
-  private getErrorMessage(error: HttpErrorResponse): string {
-    // Check for fields (validation errors)
-    if (error.error?.fields && typeof error.error.fields === 'object') {
-      const fieldErrors = Object.entries(error.error.fields)
-        .map(([field, message]) => `${field}: ${message}`)
-        .join(', ');
-      if (fieldErrors) {
-        return fieldErrors;
-      }
-    }
-
-    if (error.error?.error) {
-      return error.error.error;
-    }
-    if (error.error?.message) {
-      return error.error.message;
-    }
-    if (error.statusText) {
-      return `${error.status}: ${error.statusText}`;
-    }
-    return 'An HTTP error occurred';
+  private getErrorMessage(error: ApiError): string {
+    // get validation field errors
+    const fieldErrors = Object.entries(error.fields)
+      .map(([field, messages]) => `${field}: ${messages}`)
+      .join('; ');
+    return `Request failed due to validation errors: ${fieldErrors}`;
   }
 }

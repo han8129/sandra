@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -14,6 +14,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { ScheduleService } from '@feature/schedule/data/schedule.service';
 import { Schedule } from '@feature/schedule/model/Schedule';
 import { Page } from '@shared/model/Pagination';
+import { ContextService } from '@app/shared/data/context.service';
 
 interface ScheduleContext {
   id: string | null;
@@ -36,23 +37,26 @@ interface ScheduleContext {
     MatDatepickerModule,
     MatNativeDateModule,
   ],
-  styleUrl: './schedule-index.component.sass'
+  styleUrl: './schedule-index.component.sass',
 })
 export class ScheduleIndexComponent {
   private scheduleService = inject(ScheduleService);
   schedules: Schedule[] = [];
-  context = signal<ScheduleContext>({ id: null, title: '', reminderTime: '' });
+  context = model<ScheduleContext>({ id: null, title: '', reminderTime: '' });
+  private contextService = inject(ContextService);
 
   constructor() {
     this.reloadSchedules();
+    this.contextService.clear();
   }
 
   onOpen(id: string) {
     this.scheduleService.getById(id).subscribe((s: Schedule) => {
       if (s) {
-        const reminderTime = s.reminderTime instanceof Date 
-          ? s.reminderTime.toISOString().slice(0, 16)
-          : String(s.reminderTime).slice(0, 16);
+        const reminderTime =
+          s.reminderTime instanceof Date
+            ? s.reminderTime.toISOString().slice(0, 16)
+            : String(s.reminderTime).slice(0, 16);
         this.context.set({
           id: s.id,
           title: s.title,
@@ -78,22 +82,46 @@ export class ScheduleIndexComponent {
     if (!title || !reminderTime) return;
 
     if (id) {
-      this.scheduleService.update(id, {
-        title,
-        reminderTime,
-      }).subscribe(() => {
-        this.clearContext();
-        this.reloadSchedules();
-      });
+      this.scheduleService
+        .update(id, {
+          title,
+          reminderTime,
+        })
+        .subscribe(() => {
+          this.clearContext();
+          this.reloadSchedules();
+        });
     } else {
-      this.scheduleService.create({
-        title,
-        reminderTime,
-      }).subscribe(() => {
-        this.clearContext();
-        this.reloadSchedules();
-      });
+      this.scheduleService
+        .create({
+          title,
+          reminderTime,
+        })
+        .subscribe(() => {
+          this.clearContext();
+          this.reloadSchedules();
+        });
     }
+  }
+
+  onTitleChange($event: Event) {
+    const target = $event.target as HTMLInputElement;
+    this.updateTitle(target.value);
+  }
+
+  onReminderTimeChange($event: Event) {
+    const target = $event.target as HTMLInputElement;
+    this.updateReminderTime(target.value);
+  }
+
+  private updateTitle(value: string) {
+    this.context.update((current) => ({ ...current, title: value }));
+    this.contextService.setScheduleTitle(value);
+  }
+
+  private updateReminderTime(value: string) {
+    this.context.update((current) => ({ ...current, reminderTime: value }));
+    this.contextService.setScheduleTime(value);
   }
 
   private reloadSchedules() {

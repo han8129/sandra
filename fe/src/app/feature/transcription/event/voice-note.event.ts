@@ -2,7 +2,7 @@
 import { Injectable, signal } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
-export class TranscriptionEvent {
+export class VoiceNoteEvent {
   private state = signal<string | null>(null);
 
   emit(value: string | null): void {

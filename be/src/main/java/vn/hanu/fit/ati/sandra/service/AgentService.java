@@ -1,21 +1,15 @@
 package vn.hanu.fit.ati.sandra.service;
 
-import vn.hanu.fit.ati.sandra.dto.AgentNoteEditResponse;
 import vn.hanu.fit.ati.sandra.dto.AgentScheduleBriefResponse;
 import lombok.extern.slf4j.Slf4j;
 import vn.hanu.fit.ati.sandra.entity.Note;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.Prompt;
 import vn.hanu.fit.ati.sandra.entity.Schedule;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service

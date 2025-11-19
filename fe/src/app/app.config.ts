@@ -13,9 +13,9 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(),
     provideAnimations(), // Required for Material components like snackbar
-    // Global error handler for all Angular errors
-    { provide: ErrorHandler, useClass: GlobalErrorHandler },
     // Global HTTP interceptor for all HTTP errors
     { provide: HTTP_INTERCEPTORS, useClass: HttpErrorInterceptor, multi: true },
+    // Global error handler for all Angular errors
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
   ]
 };

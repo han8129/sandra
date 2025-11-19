@@ -12,7 +12,7 @@ import { Note } from '@feature/note/model/Note';
 import { Context } from '@app/shared/model/Context';
 import type { Page } from '@shared/model/Pagination';
 import { ContextService } from '@app/shared/data/context.service';
-import { TranscriptionEvent } from '@app/feature/transcription/event/transcription.event';
+import { VoiceNoteEvent } from '@app/feature/transcription/event/voice-note.event';
 
 @Component({
   selector: 'app-note-index',
@@ -22,7 +22,6 @@ import { TranscriptionEvent } from '@app/feature/transcription/event/transcripti
     MatFormFieldModule,
     FileMenuComponent,
     MatSidenavModule,
-    MatButtonModule,
     MatIconModule,
   ],
   styleUrls: ['./note-index.component.sass'],
@@ -30,12 +29,14 @@ import { TranscriptionEvent } from '@app/feature/transcription/event/transcripti
 export class NoteIndexComponent {
   private noteService = inject(NoteService);
   private contextService = inject(ContextService);
-  private transcriptionEvent = inject(TranscriptionEvent);
+  private transcriptionEvent = inject(VoiceNoteEvent);
   notes: Note[] = [];
   context = model<Context>({ id: null, content: '', summary: '' });
 
   constructor() {
     this.reloadNotes();
+    this.contextService.clear();
+
     effect(() => {
       const transcription = this.transcriptionEvent.consume();
       if (!transcription) return;
@@ -59,8 +60,8 @@ export class NoteIndexComponent {
           summary: current.summary,
         });
 
-        this.contextService.setContent(n.content);
-        this.contextService.setId(n.id);
+        this.contextService.setNoteContent(n.content);
+        this.contextService.setNoteId(n.id);
       }
     });
   }
@@ -84,7 +85,7 @@ export class NoteIndexComponent {
 
   updateContent(value: string) {
     this.context.update((current) => ({ ...current, content: value }));
-    this.contextService.setContent(value);
+    this.contextService.setNoteContent(value);
   }
 
   onSave() {
