@@ -1,0 +1,128 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sandra_db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file:
+      - .env
+    networks:
+      - sandra-network
+    ports:
+      - "5433:${DB_PORT}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  be:
+    build:
+      context: ../be
+      dockerfile: ../env/be/Dockerfile
+      args:
+        PORT: ${BE_PORT}
+    container_name: sandra_be
+    ports:
+      - "8080:${BE_PORT}"
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      GOOGLE_GENAI_API_KEY: ${GOOGLE_GENAI_API_KEY}
+      GOOGLE_GENAI_CHAT: ${GOOGLE_GENAI_CHAT_MODEL}
+      SERVICE_TRANSCRIPTION_URL: ${SERVICE_TRANSCRIPTION_URL}
+      SERVER_PORT: ${BE_PORT}
+    depends_on:
+      db:
+        condition: service_healthy
+      transcription:
+        condition: service_healthy
+    networks:
+      - sandra-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${BE_PORT}/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+  fe:
+    build:
+      context: ../fe
+      dockerfile: ../env/fe/Dockerfile
+      args:
+        PORT: 80
+    container_name: sandra_fe
+    ports:
+      - "3000:80"
+    networks:
+      - sandra-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      - be
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+  transcription:
+    build:
+      context: ../service/transcription
+      dockerfile: ../../env/service/transcription/Dockerfile
+      args:
+        PORT: ${TRANSCRIPTION_PORT}
+    container_name: sandra_transcription
+    ports:
+      - "5000:${TRANSCRIPTION_PORT}"
+    environment:
+        PYTHONUNBUFFERED: 1
+        OMP_NUM_THREADS: 1  # Single-threaded for minimal CPU usage
+        MKL_NUM_THREADS: 1  # Align with CPU limit
+        WHISPER_SIZE: "tiny"  # Optimize memory usage
+        PORT: ${TRANSCRIPTION_PORT}
+    networks:
+      - sandra-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${TRANSCRIPTION_PORT}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 768M
+
+networks:
+  sandra-network:
+    driver: bridge
+    name: sandra-network
+    attachable: true
+
+volumes:
+  postgres_data:
+    name: sandra_postgres_data
