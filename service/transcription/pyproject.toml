@@ -1,0 +1,30 @@
+# transcription/pyproject.toml
+[build-system]
+# setuptools ≥ 70 is required for Python 3.13 wheel support
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sandra-transcription"
+version = "0.1.0"                 # bump manually or via CI
+description = "Sandra voice-note → summary service"
+authors = [{name = "Your Name", email = "you@example.com"}]
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+
+# Exact dependencies from your requirements.txt
+dependencies = [
+    "Flask==3.0.3",
+    "faster-whisper==1.0.3",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "black",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]                     # look for packages in the current folder
