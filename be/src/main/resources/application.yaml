@@ -1,0 +1,67 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/sandra_db}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:MatKhauLa@123}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  ai:
+    google:
+      genai:
+        api-key: ${GOOGLE_GENAI_API_KEY}
+        chat:
+          options:
+            model: ${GOOGLE_GENAI_CHAT_MODEL:gemini-2.0-flash}
+            temperature: 0.2
+            max-output-tokens: 500
+  tool:
+    packages: vn.hanu.fit.ati.sandra.tool
+  quartz:
+    job-store-type: memory
+    scheduler-name: SandraScheduler
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+cors:
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:4200
+  allowed-methods:
+    - GET
+    - POST
+    - PUT
+    - DELETE
+    - OPTIONS
+  allow-credentials: true
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env
+  endpoint:
+    health:
+      show-details: always
+
+service:
+  transcription:
+    url: ${TRANSCRIPTION_SERVICE_URL:http://localhost:5000/transcribe}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    org.springframework.ai: DEBUG
+    vn.hanu.fit.ati.sandra: DEBUG
+    org.springframework.transaction: DEBUG
+    org.springframework.core.env: DEBUG  # Debug environment variables in dev
