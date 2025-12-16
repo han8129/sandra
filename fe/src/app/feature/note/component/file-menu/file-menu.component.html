@@ -1,0 +1,29 @@
+<div class="file-menu">
+
+    <!-- Sticky Create Button -->
+    <button mat-icon-button color="primary" class="create-btn" (click)="onCreateNote()">
+        <mat-icon>add</mat-icon>
+    </button>
+
+    <!-- Note List -->
+    <mat-list class="note-list">
+        @for (note of notes(); track $index) {
+        <mat-list-item #menuTrigger="matMenuTrigger" [matMenuTriggerFor]="itemMenu"
+            (click)="onTap($event, note, menuTrigger)" class="note-item">
+            <span matListItemTitle>{{ note.content | slice:0:50 }}</span>
+            <span matListItemMeta hidden>{{ note.id }}</span>
+        </mat-list-item>
+        }
+
+    </mat-list>
+
+    <!-- Submenu -->
+    <mat-menu #itemMenu="matMenu" xPosition="before">
+        <button mat-menu-item (click)="emitOpenNote(currentNote().id)">
+            <mat-icon>folder_open</mat-icon> Open
+        </button>
+        <button mat-menu-item (click)="emitDeleteNote(currentNote().id)">
+            <mat-icon>delete</mat-icon> Delete
+        </button>
+    </mat-menu>
+</div>

@@ -1,0 +1,79 @@
+// src/app/layouts/mobile-layout.component.sass
+@use '@angular/material' as mat
+
+@keyframes pulse-mic
+  0%, 100%
+    opacity: 1
+    transform: scale(1)
+  50%
+    opacity: 0.7
+    transform: scale(1.1)
+
+:host
+  display: block
+  height: 100vh
+
+.mobile-root
+  display: flex
+  flex-direction: column
+  height: 100%
+  background: var(--mat-app-background-color, #f9fafb)
+
+.recording-indicator
+  animation: pulse-mic 1.5s ease-in-out infinite
+  margin-right: 8px
+  color: var(--mat-warn-color, #f44336)
+
+.header
+  flex-shrink: 0
+  .title
+    font-weight: 500
+    font-size: 1.25rem
+
+.content
+  flex: 1 1 auto
+  overflow-y: auto
+  padding: 1rem
+  padding-bottom: 5rem
+
+.fab
+  position: fixed
+  right: 1rem
+  bottom: 5rem
+  z-index: 10
+
+.bottom-nav
+  position: fixed
+  bottom: 0
+  left: 0
+  right: 0
+  display: flex
+  justify-content: space-around
+  align-items: center
+  height: 64px
+  background: var(--mat-grey-50, #fafafa)
+  border-top: 1px solid var(--mat-grey-300, #e5e7eb)
+  z-index: 20
+
+  ::ng-deep .mat-tab-link
+    min-width: unset
+    padding: 0 0.5rem
+    opacity: .7
+    color: var(--mat-grey-700, #4b5563)
+
+    &.mat-tab-link-active
+      opacity: 1
+      color: var(--mat-accent-color, #ec4899)
+
+::ng-deep .action-menu
+  .mat-mdc-menu-panel
+    max-width: 220px
+    border-radius: 12px
+    margin-bottom: 8px
+
+  .mat-mdc-menu-item
+    font-size: 0.9375rem
+    min-height: 48px
+
+    .mat-icon
+      margin-right: 12px
